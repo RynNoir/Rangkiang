@@ -1,0 +1,10 @@
+{
+  "name": "Rangkiang",
+  "short_name": "Rangkiang",
+  "description": "Latihan kato sambah dan kesiapan acara adat untuk siswa.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf6ee",
+  "theme_color": "#a8492a",
+  "lang": "id"
+}

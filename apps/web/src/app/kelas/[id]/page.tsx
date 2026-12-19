@@ -1,0 +1,62 @@
+import { connection } from "next/server";
+import { notFound } from "next/navigation";
+import { ClassDashboard } from "@/components/guru/dashboard";
+import { ClassSetup } from "@/components/guru/setup";
+import { Shell } from "@/components/shell";
+import { classReports, loadClass } from "@/lib/classes";
+import { HttpError } from "@/lib/http";
+import { classLevelLabel } from "@/lib/labels";
+
+
+export default async function ClassPage({ params }: PageProps<"/kelas/[id]">) {
+  await connection();
+  const { id } = await params;
+  const loaded = await loadClass(id).catch((e) => {
+    if (e instanceof HttpError && e.code === "NOT_FOUND") notFound();
+    throw e;
+  });
+  const { cls, event, plan, students } = loaded;
+  const subtitle = `${event.name} · ${classLevelLabel(cls.level)}${cls.performDate ? ` · tampil ${new Date(cls.performDate).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}` : ""}`;
+
+  if (students.length === 0) {
+    return (
+      <Shell back={{ href: `/acara/${event.slug}`, label: event.name }} title="Buat acara">
+        <h1 className="text-[22px] leading-tight font-semibold">{cls.name}</h1>
+        <p className="text-[15px] text-muted-foreground">{subtitle}</p>
+        <ClassSetup
+          classId={cls.id}
+          roles={event.roles.map((r) => ({ id: r.id, name: r.name, speaks: r.speaks, required: r.required }))}
+          studentCount={cls.studentCount}
+          plan={plan.map((p) => ({ role_id: p.roleId, count: p.count, reason: p.reason }))}
+        />
+      </Shell>
+    );
+  }
+
+  const data = await classReports(id);
+  return (
+    <Shell back={{ href: "/kelas", label: "Daftar acara" }} title="Kesiapan" wide>
+      <h1 className="text-[22px] leading-tight font-semibold">{cls.name}</h1>
+      <p className="text-[15px] text-muted-foreground">{subtitle}</p>
+      <ClassDashboard
+        classId={cls.id}
+        code={cls.code}
+        roles={event.roles.map((r) => ({ id: r.id, name: r.name, speaks: r.speaks }))}
+        readiness={data.readiness}
+        reports={data.reports.map((r) => ({
+          id: r.student.id,
+          name: r.student.name,
+          role_id: r.student.role_id,
+          role_name: r.role_name,
+          is_backup: r.student.is_backup,
+          level: r.level,
+          score: r.score,
+          attempted: r.attempted,
+          total: r.total,
+          teacher_grade: data.evaluations[r.student.id]?.approvedAt ? data.evaluations[r.student.id].teacherGrade : null,
+          evaluated: Boolean(data.evaluations[r.student.id]?.aiSummaryJson),
+        }))}
+      />
+    </Shell>
+  );
+}

@@ -8,8 +8,8 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         /** Satu per layar, untuk tindakan utama. */
-        primary: "bg-primary text-primary-foreground hover:bg-primary/85",
-        outline: "border-[1.5px] border-foreground bg-background font-medium hover:bg-muted",
+        primary: "bg-primary text-primary-foreground hover:bg-primary/90",
+        outline: "border-[1.5px] border-foreground bg-card font-medium hover:bg-muted",
         ghost: "hover:bg-muted",
       },
       size: {
