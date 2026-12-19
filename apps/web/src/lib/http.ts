@@ -1,9 +1,20 @@
 import { NextResponse } from "next/server";
-import type { z } from "zod";
+import { z } from "zod";
 
-export type ErrorCode = "VALIDATION_ERROR" | "NOT_FOUND" | "CONFLICT" | "INTERNAL_ERROR";
+// Pesan validasi Zod dalam Bahasa Indonesia untuk pengguna.
+z.config(z.locales.id());
 
-const STATUS: Record<ErrorCode, number> = { VALIDATION_ERROR: 422, NOT_FOUND: 404, CONFLICT: 409, INTERNAL_ERROR: 500 };
+export type ErrorCode = "VALIDATION_ERROR" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "INTERNAL_ERROR";
+
+const STATUS: Record<ErrorCode, number> = {
+  VALIDATION_ERROR: 422,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  CONFLICT: 409,
+  PAYLOAD_TOO_LARGE: 413,
+  INTERNAL_ERROR: 500,
+};
 
 export function ok<T>(data: T, status = 200) {
   return NextResponse.json({ success: true, data }, { status });
@@ -29,7 +40,7 @@ export async function readJson<S extends z.ZodType>(req: Request, schema: S): Pr
   const body: unknown = await req.json().catch(() => undefined);
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    throw new HttpError("VALIDATION_ERROR", "Isian tidak sah.", parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })));
+    throw new HttpError("VALIDATION_ERROR", parsed.error.issues[0]?.message ?? "Isian tidak sah.", parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })));
   }
   return parsed.data;
 }

@@ -53,3 +53,40 @@ export async function generateJson<S extends z.ZodType>(
   }
   return null;
 }
+
+const transcriptSchema = z.object({ transcript: z.string().max(4000) });
+
+/**
+ * Salin rekaman siswa apa adanya. AI tidak memperbaiki, melengkapi, atau menerjemahkan ucapan Minang;
+ * skor tetap dihitung kode dari salinan ini. null bila AI tidak diatur atau gagal 2 kali.
+ */
+export async function transcribe(audio: Buffer, mimeType: string): Promise<string | null> {
+  if (!aiConfigured()) return null;
+  client ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await client.models.generateContent({
+        model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+        contents: [
+          {
+            role: "user",
+            parts: [
+              { inlineData: { mimeType, data: audio.toString("base64") } },
+              {
+                text:
+                  "Tuliskan persis kata-kata yang diucapkan dalam rekaman ini (bahasa Minangkabau atau Indonesia). " +
+                  "Jangan memperbaiki ejaan, melengkapi kalimat, atau menerjemahkan. Bila tidak ada ucapan, isi string kosong.",
+              },
+            ],
+          },
+        ],
+        config: { responseMimeType: "application/json", responseJsonSchema: z.toJSONSchema(transcriptSchema), temperature: 0 },
+      });
+      const parsed = transcriptSchema.safeParse(JSON.parse(res.text ?? ""));
+      if (parsed.success) return parsed.data.transcript.trim();
+    } catch (err) {
+      console.error("Transkripsi Gemini gagal:", err instanceof Error ? err.message : err);
+    }
+  }
+  return null;
+}

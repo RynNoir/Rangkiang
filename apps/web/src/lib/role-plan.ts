@@ -20,6 +20,11 @@ export interface Assignment {
 
 const PESERTA = "peserta";
 
+/** Peran penampung sisa siswa (dan siswa yang bergabung setelah peran dibagi). */
+export function restRoleId(roles: Role[]): string {
+  return (roles.find((r) => r.id === PESERTA) ?? roles.find((r) => !r.required) ?? roles[roles.length - 1]).id;
+}
+
 /** Urutan prioritas PRD §2.5: berbicara (wajib), peran wajib lain, lalu sisanya. Peserta selalu terakhir. */
 function priority(r: Role): number {
   if (r.id === PESERTA) return 3;
@@ -52,8 +57,7 @@ export function planRoles(roles: Role[], studentCount: number): RolePlan {
     if (take(r.id, Math.max(r.min, 1)) < Math.max(r.min, 1)) shortfall.push(r.id);
   }
   for (const r of roles.filter((r) => r.speaks && r.backup)) take(r.id, 1);
-  const rest = roles.find((r) => r.id === PESERTA) ?? roles.find((r) => !r.required) ?? roles[roles.length - 1];
-  take(rest.id, left);
+  take(restRoleId(roles), left);
 
   const entries = byPriority(roles).map((r) => {
     const n = count.get(r.id)!;

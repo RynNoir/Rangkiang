@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { newClassCode } from "@/lib/class-code";
+import { requireUser } from "@/lib/auth";
 import { getEvent } from "@/lib/events";
 import { handle, HttpError, ok, readJson } from "@/lib/http";
 
@@ -13,6 +14,7 @@ const body = z.object({
 
 /** Buat acara/kelas (PRD §2.3). Kode kelas dibuat ulang bila bentrok. */
 export const POST = handle(async (req: Request) => {
+  const user = await requireUser("guru");
   const input = await readJson(req, body);
   const event = getEvent(input.eventSlug);
   if (!event) throw new HttpError("VALIDATION_ERROR", "Acara tidak dikenal.");
@@ -21,7 +23,7 @@ export const POST = handle(async (req: Request) => {
   for (let i = 0; i < 5; i++) {
     const [row] = await db
       .insert(schema.classes)
-      .values({ eventSlug: event.slug, name: input.name, level: input.level, performDate: input.performDate ?? null, code: newClassCode() })
+      .values({ teacherId: user.id, eventSlug: event.slug, name: input.name, level: input.level, performDate: input.performDate ?? null, code: newClassCode() })
       .onConflictDoNothing({ target: schema.classes.code })
       .returning({ id: schema.classes.id, code: schema.classes.code });
     if (row) return ok(row, 201);
