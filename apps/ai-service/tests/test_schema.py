@@ -123,13 +123,15 @@ def test_vector_and_keyword_search(cur):
 
     cur.execute(
         """SELECT c.content FROM knowledge.embeddings e JOIN knowledge.document_chunks c ON c.id = e.chunk_id
+           WHERE c.document_id = 'doc-1'
            ORDER BY e.embedding <=> %s::vector LIMIT 1""",
         (vec({0: 0.1, 1: 0.9}),),
     )
     assert cur.fetchone()[0].startswith("Tari pasambahan")
 
     cur.execute(
-        "SELECT content FROM knowledge.document_chunks WHERE content_tsv @@ plainto_tsquery('indonesian', 'tradisi makan')"
+        "SELECT content FROM knowledge.document_chunks"
+        " WHERE document_id = 'doc-1' AND content_tsv @@ plainto_tsquery('indonesian', 'tradisi makan')"
     )
     assert [r[0] for r in cur.fetchall()] == ["Makan bajamba adalah tradisi makan bersama"]
 

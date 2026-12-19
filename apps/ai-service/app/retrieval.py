@@ -15,6 +15,12 @@ from app.schemas import ExpressionDraft, Source
 log = logging.getLogger(__name__)
 _CANDIDATES = 20  # per method, before fusion
 _RRF_K = 60
+# Postgres' 'indonesian' config stems but has no stopword list; without this, an OR-query on
+# "apa itu ..." ranks chunks full of "itu" above chunks that contain the actual term.
+_STOPWORDS = frozenset(
+    "apa apakah itu ini yang dan atau di ke dari pada dalam untuk dengan adalah ialah bagaimana siapa "
+    "mengapa kenapa kapan dimana mana jelaskan tentang saja bisa dapat akan sudah juga tidak ada".split()
+)
 
 
 class Chunk(BaseModel):
@@ -64,10 +70,14 @@ LIMIT %(limit)s
 """
 
 
+def keywords(text: str) -> str:
+    return " ".join(w for w in text.lower().split() if w.strip("?.,!:;") not in _STOPWORDS)
+
+
 def search(conn: psycopg.Connection, query_vector: list[float], query_text: str, limit: int = 8) -> list[Chunk]:
     rows = conn.execute(
         _SEARCH_SQL,
-        {"v": to_pgvector(query_vector), "t": query_text, "n": _CANDIDATES, "k": _RRF_K, "limit": limit},
+        {"v": to_pgvector(query_vector), "t": keywords(query_text), "n": _CANDIDATES, "k": _RRF_K, "limit": limit},
     ).fetchall()
     return [
         Chunk(source=Source(document_title=title, page=page, verification_status=status), text=content)

@@ -5,7 +5,7 @@ import os
 import pytest
 
 from app.ingest import CHUNK_WORDS, OVERLAP_WORDS, SOURCES_DIR, chunk_text, ingest_source, parse_source
-from app.retrieval import search
+from app.retrieval import keywords, search
 
 
 def words(prefix: str, n: int) -> str:
@@ -32,6 +32,10 @@ def test_chunking_real_sources_has_no_empty_chunks():
         meta, body = parse_source(path)
         if meta["text_included"]:
             assert all(c["content"].strip() for c in chunk_text(body)), path.name
+
+
+def test_keywords_drop_question_filler():
+    assert keywords("Apa itu Makan Bajamba?") == "makan bajamba?"
 
 
 # ---------- database ----------
