@@ -14,15 +14,17 @@ You are working on Pasambahan AI, an AI-powered Minangkabau cultural education p
 6. Do not invent undocumented API contracts. Changes to `packages/api-contracts/` need team agreement.
 7. Do not implement features outside the MVP without approval.
 
-## Git rules — HUMAN-ONLY COMMITS (WAJIB)
-The engineers commit and push their own work so that GitHub shows only their account.
+## Git rules — ENGINEER-AUTHORED COMMITS (WAJIB)
+Claude may commit and push for the engineer, but GitHub must show only the engineer's account.
 Claude must never appear as an author or co-author.
 
-- **Never run `git commit`, `git push`, `git merge`, `git rebase`, `git tag`, or `gh pr create/merge`.** These are blocked in `.claude/settings.json`; do not try to work around the block (no scripts, aliases, `sh -c`, other tools, or API calls).
+- Claude may run `git add`, `git commit`, and `git push` on the engineer's current feature branch.
+- Commits use the engineer's own git config (`user.name` / `user.email`). Never pass `--author`, never set `GIT_AUTHOR_*` / `GIT_COMMITTER_*`.
 - **Never add `Co-Authored-By: Claude`, "Generated with Claude Code", or any AI attribution** to commit messages, PR descriptions, code comments, or docs.
+- Stage files by explicit path; never `git add .` or `git add -A`. Check `git status` first so `.env` and secrets are never committed.
+- **Never run `git merge`, `git rebase`, `git tag`, `git push --force`, or `gh pr merge`.** Merging into `develop`/`main` stays with the engineers via reviewed PRs.
 - Do not change git config, remotes, credentials, or GitHub auth.
-- When a task is done: stop, list the changed files, and **suggest** a commit message following the convention (e.g. `feat(fe): implement assistant chat interface`). The engineer reviews, stages, commits, and pushes.
-- If a skill (e.g. `writing-plans`, `brainstorming`) tells you to commit, skip that step and hand the commit message to the engineer instead.
+- Commit messages follow the convention (e.g. `feat(ai): implement cultural graph retrieval`). After pushing, report the changed files and the commit hash.
 - Work only on the engineer's current feature branch; never on `main`.
 
 ## Project architecture
