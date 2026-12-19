@@ -32,9 +32,13 @@ Pertanyaan: {req.question}"""
     # Provenance is decided by code: only indices that exist map to sources.
     used = retrieval.unique_sources([chunks[i - 1].source for i in out.used_sources if 1 <= i <= len(chunks)])
     supported = out.sufficient and bool(used)
+    # Entities from the knowledge graph come first: they are stored relations, not model output.
+    related: dict[str, str] = {}
+    for name in [e for c in chunks for e in c.entities] + out.related_entities:
+        related.setdefault(name.lower(), name)
     return QueryData(
         answer=out.answer or NOT_FOUND,
         sources=used if supported else [],
-        related_entities=out.related_entities,
+        related_entities=list(related.values()),
         confidence_label="source_supported" if supported else "not_found",
     )

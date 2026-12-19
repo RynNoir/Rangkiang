@@ -180,3 +180,15 @@ def test_pasambahan_draft_cites_only_used_references(monkeypatch):
     assert data["verification_status"] == "ai_generated"
     assert data["sources"] == [NASKAH.model_dump()]
     assert "used_sources" not in data["pasambahan_draft"]
+
+
+def test_query_related_entities_prefer_graph(monkeypatch):
+    src = Source(document_title="Buku BAM Kelas V", page=10, verification_status="unverified")
+    chunks = [
+        retrieval.Chunk(source=src, text="teks"),
+        retrieval.Chunk(source=src, text="Relasi graf", entities=["Makan Bajamba", "Kebersamaan"]),
+    ]
+    monkeypatch.setattr(retrieval, "retrieve", lambda q, limit=8: chunks)
+    fake_llm(monkeypatch, QueryDraft(answer="a", used_sources=[1], related_entities=["kebersamaan", "Gotong royong"], sufficient=True))
+    data = client.post("/internal/v1/query", json={"question": "Apa nilai Makan Bajamba?"}, headers=AUTH).json()["data"]
+    assert data["related_entities"] == ["Makan Bajamba", "Kebersamaan", "Gotong royong"]

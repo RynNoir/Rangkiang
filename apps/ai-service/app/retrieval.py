@@ -1,6 +1,5 @@
-"""Hybrid knowledge retrieval (PRD 7.3): vector search + keyword search, fused by reciprocal rank.
-
-Graph traversal (cultural_entities / cultural_relationships) joins this in a later step.
+"""Hybrid knowledge retrieval (PRD 7.3): vector search + keyword search fused by reciprocal rank,
+plus one-hop graph traversal from entities named in the query (app/graph.py).
 """
 
 import logging
@@ -8,7 +7,7 @@ import logging
 import psycopg
 from pydantic import BaseModel
 
-from app import gemini
+from app import gemini, graph
 from app.config import get_settings
 from app.schemas import ExpressionDraft, Source
 
@@ -26,6 +25,18 @@ _STOPWORDS = frozenset(
 class Chunk(BaseModel):
     source: Source
     text: str
+    entities: list[str] = []  # set for graph facts: the two entities of the relation
+
+
+def _fact_chunk(f: graph.GraphFact) -> Chunk:
+    text = f"Relasi graf pengetahuan: {f.source} {graph.RELATION_LABELS[f.relation_type]} {f.target}."
+    if f.quote:
+        text += f' Kutipan sumber: "{f.quote}"'
+    return Chunk(
+        source=Source(document_title=f.document_title, page=f.page, verification_status=f.verification_status),
+        text=text,
+        entities=[f.source, f.target],
+    )
 
 
 class StoredExpression(BaseModel):
@@ -93,7 +104,7 @@ def retrieve(query: str, limit: int = 8) -> list[Chunk]:
     try:
         # shortcut: one connection per request; add a psycopg_pool pool if request volume grows.
         with psycopg.connect(url, connect_timeout=5) as conn:
-            return search(conn, vector, query, limit)
+            return search(conn, vector, query, limit) + [_fact_chunk(f) for f in graph.graph_facts(conn, query)]
     except psycopg.OperationalError as exc:
         log.warning("Knowledge DB unavailable: %s", type(exc).__name__)
         raise gemini.AIUnavailable("Knowledge base is unavailable") from exc

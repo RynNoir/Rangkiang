@@ -92,8 +92,17 @@ docker compose up -d --wait
 Free tier embeds about 100 texts per minute; the CLI waits and retries automatically.
 Retrieval is hybrid: vector search + Indonesian keyword search, fused by reciprocal rank (`app/retrieval.py`).
 
+## Knowledge graph
+```bash
+.venv/bin/python -m app.graph   # after app.ingest; unchanged documents are skipped
+```
+Gemini proposes entities and relations per batch of 6 chunks; code keeps a relation only if its quote appears
+verbatim in the cited chunk, both ends are extracted entities, and the type is allowed (`VALIDATED_BY` is never
+AI-extracted). Stored relations are `extracted_by='ai'`, `unverified`, with page + quote in `source_references`.
+`retrieve()` adds one-hop facts from entities named in the query; `/query` returns those entities first in `related_entities`.
+
 ## Current limitation
-- Graph traversal (entities/relationships) is not built yet; retrieval uses text chunks only.
+- Graph traversal is one hop. A verbatim quote proves the text exists, not that it states the relation; relations stay `unverified` for validator review. Model confidence is often 1.0 and should not be read as accuracy.
 - All sources are `unverified` until a validator signs them off, so answers and scripts are labelled accordingly.
 - Verified-mode expressions return `not_found`: `cultural_expressions` has no validated rows yet.
 - Sources with `pdf_page` markers return `page: null` (no printed page number is guessed).
