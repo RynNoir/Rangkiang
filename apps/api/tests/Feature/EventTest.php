@@ -29,7 +29,7 @@ class EventTest extends TestCase
         $plan = $this->postJson('/api/v1/events/generate', $input)->assertOk()
             ->assertJsonPath('data.validation.passed', true)->json('data');
 
-        $this->assertSame(90, array_sum(array_column($plan['student_groups'], 'number_of_students')));
+        $this->assertSame(90, array_sum(array_column($plan['student_groups'], 'student_count')));
         $this->assertSame(180, array_sum(array_column($plan['rundown'], 'duration_minutes')));
 
         $id = $this->postJson('/api/v1/events', ['generation_id' => $plan['generation_id']])->assertCreated()->json('data.id');
@@ -51,7 +51,7 @@ class EventTest extends TestCase
 
         $this->postJson('/api/v1/events', ['generation_id' => $plan['generation_id']])
             ->assertCreated()->assertJsonPath('data.plan.validation.passed', false)
-            ->assertJsonPath('data.plan.budget.remaining_budget', 100000 - 1150000);
+            ->assertJsonPath('data.plan.budget.remaining', 100000 - 1150000);
     }
 
     public function test_saving_twice_does_not_duplicate(): void

@@ -1,13 +1,14 @@
 openapi: 3.1.0
 info:
   title: Pasambahan AI API
-  version: 0.1.0-draft
+  version: 0.2.0-draft
   description: |
     **DRAF: perlu persetujuan FE, BE, dan AI sebelum dibekukan.** Acuan produk: `docs/PRD.md` bagian 8.
 
     - Path `/api/v1/*` dipanggil frontend dan dilayani Laravel.
     - Path `/internal/v1/*` hanya dipanggil Laravel dan dilayani FastAPI. Frontend tidak boleh memanggilnya.
     - Nilai rupiah berupa bilangan bulat.
+    - Bentuk data mengikuti `apps/ai-service/app/schemas.py`. AI service menolak field yang tidak dikenal.
     - Batas per menit: register dan login 10 per IP, endpoint AI 10 per pengguna, lainnya 120.
 servers:
   - url: http://localhost:8000
@@ -201,8 +202,8 @@ paths:
       operationId: generateExpression
       summary: Petatah-Petitih atau draf Pasambahan
       description: |
-        Untuk `mode: creative` dan semua `type: pasambahan`, Laravel selalu menetapkan
-        `verification_status: unverified` dan menambahkan `label` yang wajib ditampilkan.
+        Untuk `mode: creative`, apa pun jawaban AI service, Laravel selalu menetapkan
+        `verification_status: ai_generated` beserta `label` dan `notice` yang wajib ditampilkan.
       requestBody: { $ref: '#/components/requestBodies/GenerateExpression' }
       responses:
         '200': { $ref: '#/components/responses/ExpressionResult' }
@@ -307,7 +308,7 @@ paths:
       tags: [Internal AI]
       operationId: aiGenerateEvent
       summary: Buat rencana kegiatan (dipanggil Laravel)
-      description: Harus selesai dalam 90 detik, termasuk maksimal dua kali auto-revision.
+      description: Harus selesai dalam 200 detik, termasuk maksimal dua kali auto-revision.
       security:
         - serviceToken: []
       requestBody: { $ref: '#/components/requestBodies/GenerateEvent' }
@@ -373,7 +374,7 @@ components:
             type: object
             required: [question]
             properties:
-              question: { type: string, minLength: 3, maxLength: 2000 }
+              question: { type: string, minLength: 3, maxLength: 1000 }
           example:
             question: Apa filosofi Makan Bajamba?
     GenerateEvent:
@@ -498,7 +499,7 @@ components:
     VerificationStatus:
       type: string
       enum: [verified, unverified]
-      description: Usulan. `verified` hanya untuk isi yang punya sumber dan sudah diperiksa validator.
+      description: '`verified` hanya untuk isi yang punya sumber dan sudah diperiksa validator.'
     GenerationType:
       type: string
       enum: [assistant_query, event_plan, expression]
@@ -545,137 +546,139 @@ components:
           items: { $ref: '#/components/schemas/Source' }
         related_entities:
           type: array
-          description: Bentuk item belum diputuskan (AI Engineer).
-          items: {}
+          items: { type: string }
         confidence_label:
           type: string
-          description: Daftar nilai belum diputuskan (AI Engineer).
-          examples: [source_supported]
+          enum: [source_supported, not_found]
+          description: Bila `not_found`, tampilkan sebagai informasi yang tidak ditemukan.
 
     EventInput:
       type: object
       required: [event_type, education_level, class, participants, duration_minutes, budget, objective]
       properties:
-        event_type: { type: string, maxLength: 255 }
+        event_type: { type: string, minLength: 2, maxLength: 200 }
         education_level: { type: string, maxLength: 50 }
         class: { type: string, maxLength: 50 }
         participants: { type: integer, minimum: 1, maximum: 5000 }
         duration_minutes: { type: integer, minimum: 1, maximum: 1440 }
         budget: { type: integer, minimum: 1, maximum: 1000000000000 }
-        objective: { type: string, maxLength: 2000 }
-        school_name: { type: [string, 'null'], maxLength: 255 }
+        objective: { type: string, minLength: 3, maxLength: 1000 }
+        school_name: { type: [string, 'null'], maxLength: 200 }
         event_date: { type: [string, 'null'], format: date }
-        location: { type: [string, 'null'], maxLength: 255 }
+        location: { type: [string, 'null'], maxLength: 200 }
         available_equipment:
           type: [array, 'null']
           maxItems: 100
           items: { type: string, maxLength: 255 }
         additional_requirements: { type: [string, 'null'], maxLength: 2000 }
 
-    ClockTime:
-      type: string
-      pattern: '^([01]\d|2[0-3]):[0-5]\d$'
-      examples: ['08:00']
     RundownItem:
       type: object
-      required: [activity_name, start_time, end_time, duration_minutes]
+      description: Pada rencana yang gagal validasi, jam bisa berisi teks yang tidak valid.
+      required: [activity, start_time, end_time, duration_minutes, person_in_charge, description]
       properties:
-        activity_name: { type: string, maxLength: 255 }
-        start_time: { $ref: '#/components/schemas/ClockTime' }
-        end_time: { $ref: '#/components/schemas/ClockTime' }
-        duration_minutes: { type: integer, minimum: 0 }
-        person_in_charge: { type: [string, 'null'], maxLength: 255 }
-        description: { type: [string, 'null'] }
+        activity: { type: string }
+        start_time: { type: string, examples: ['08:00'] }
+        end_time: { type: string, examples: ['08:30'] }
+        duration_minutes: { type: integer }
+        person_in_charge: { type: string }
+        description: { type: string }
     StudentGroup:
       type: object
-      required: [group_name, number_of_students, assigned_responsibility]
+      required: [group_name, student_count, responsibility, equipment]
       properties:
-        group_name: { type: string, maxLength: 255 }
-        number_of_students: { type: integer, minimum: 0 }
-        assigned_responsibility: { type: string }
-        required_equipment:
-          type: [array, 'null']
-          items: { type: string }
+        group_name: { type: string }
+        student_count: { type: integer }
+        responsibility: { type: string }
+        equipment: { type: array, items: { type: string } }
     BudgetItem:
       type: object
       required: [item, quantity, unit_cost, subtotal]
       properties:
-        item: { type: string, maxLength: 255 }
-        quantity: { type: number, minimum: 0 }
-        unit_cost: { type: integer, minimum: 0 }
-        subtotal: { type: integer, minimum: 0 }
+        item: { type: string }
+        quantity: { type: integer }
+        unit_cost: { type: integer }
+        subtotal: { type: integer }
     Budget:
       type: object
       description: Dihitung constraint engine, bukan LLM.
-      required: [items, total_budget, remaining_budget]
+      required: [items, total, available, remaining, currency]
       properties:
         items:
           type: array
           items: { $ref: '#/components/schemas/BudgetItem' }
-        total_budget: { type: integer, minimum: 0 }
-        remaining_budget:
+        total: { type: integer }
+        available: { type: integer, description: Anggaran dari input guru. }
+        remaining:
           type: integer
           description: Negatif bila rencana melebihi anggaran.
+        currency: { const: IDR }
     PlanValidation:
       type: object
-      required: [passed, warnings]
+      required: [passed, violations, warnings, revision_count]
       properties:
         passed: { type: boolean }
+        violations:
+          type: array
+          description: Constraint yang dilanggar. Tampilkan ke guru bila `passed` bernilai `false`.
+          items: { type: string }
         warnings:
           type: array
+          description: Keterbatasan yang perlu diketahui guru, bisa ada meski `passed` bernilai `true`.
           items: { type: string }
+        revision_count: { type: integer, minimum: 0, maximum: 2 }
     EventConcept:
       type: object
-      description: Usulan. Laravel hanya memastikan bagian ini ada.
-      additionalProperties: true
+      required: [name, description, objectives, cultural_values, learning_targets]
       properties:
         name: { type: string }
         description: { type: string }
-        objective: { type: string }
+        objectives: { type: array, items: { type: string } }
         cultural_values: { type: array, items: { type: string } }
         learning_targets: { type: array, items: { type: string } }
     CurriculumMapping:
       type: object
-      description: Usulan. Tanpa `reference`, `status` harus `suggestion`.
-      additionalProperties: true
+      required: [education_level, class_phase, topic, relation_to_objective, reference, status]
       properties:
         education_level: { type: string }
-        class: { type: string }
+        class_phase: { type: string }
         topic: { type: string }
-        relation: { type: string }
+        relation_to_objective: { type: string }
         reference: { type: [string, 'null'] }
-        status: { type: string, examples: [suggestion] }
+        status:
+          type: string
+          enum: [sourced, suggestion]
+          description: '`suggestion` berarti bukan klaim kurikulum resmi.'
     EquipmentItem:
       type: object
-      description: Usulan. Laravel belum memeriksa isinya.
-      additionalProperties: true
+      required: [item, quantity, unit_price, notes, subtotal]
       properties:
-        item_name: { type: string }
-        quantity: { type: number }
-        estimated_unit_price: { type: integer }
-        estimated_subtotal: { type: integer }
-        notes: { type: [string, 'null'] }
+        item: { type: string }
+        quantity: { type: integer }
+        unit_price: { type: integer, description: Estimasi AI. }
+        notes: { type: string }
+        subtotal: { type: integer }
     CulturalScript:
       type: object
-      description: Usulan. Ungkapan adat harus punya `source` atau berstatus `unverified`.
-      additionalProperties: true
+      required: [kind, content, source, verification_status]
       properties:
-        type: { type: string, examples: [opening] }
+        kind: { type: string, enum: [opening, mc, cultural_introduction, petatah_petitih, closing] }
         content: { type: string }
-        source:
-          anyOf:
-            - $ref: '#/components/schemas/Source'
-            - type: 'null'
+        source: { type: [string, 'null'], description: Judul dokumen di `sources`. }
         verification_status: { $ref: '#/components/schemas/VerificationStatus' }
     Evaluation:
       type: object
-      description: Usulan. Laravel hanya memastikan bagian ini ada.
-      additionalProperties: true
+      required: [indicators, teacher_notes, improvement_suggestions]
       properties:
-        activity_completion: { type: array, items: { type: string } }
-        student_participation: { type: array, items: { type: string } }
-        cultural_understanding: { type: array, items: { type: string } }
-        teacher_notes: { type: [string, 'null'] }
+        indicators:
+          type: array
+          items:
+            type: object
+            required: [aspect, indicator]
+            properties:
+              aspect: { type: string }
+              indicator: { type: string }
+        teacher_notes: { type: string }
         improvement_suggestions: { type: array, items: { type: string } }
     EventPlan:
       type: object
@@ -688,6 +691,7 @@ components:
         - budget
         - cultural_scripts
         - evaluation
+        - sources
         - validation
       properties:
         event_concept: { $ref: '#/components/schemas/EventConcept' }
@@ -696,12 +700,10 @@ components:
           items: { $ref: '#/components/schemas/CurriculumMapping' }
         rundown:
           type: array
-          minItems: 1
           items: { $ref: '#/components/schemas/RundownItem' }
         student_groups:
           type: array
-          minItems: 1
-          description: Jumlah `number_of_students` harus sama dengan `participants`.
+          description: Bila validasi lolos, jumlah `student_count` sama dengan `participants`.
           items: { $ref: '#/components/schemas/StudentGroup' }
         equipment:
           type: array
@@ -711,6 +713,9 @@ components:
           type: array
           items: { $ref: '#/components/schemas/CulturalScript' }
         evaluation: { $ref: '#/components/schemas/Evaluation' }
+        sources:
+          type: array
+          items: { $ref: '#/components/schemas/Source' }
         validation: { $ref: '#/components/schemas/PlanValidation' }
     GeneratedEventPlan:
       allOf:
@@ -773,25 +778,22 @@ components:
       required: [type, context]
       properties:
         type: { type: string, enum: [petatah_petitih, pasambahan] }
-        context: { type: string, maxLength: 2000 }
+        context: { type: string, minLength: 2, maxLength: 500 }
         mode:
           type: string
           enum: [verified, creative]
-          description: Wajib untuk `petatah_petitih`.
-        purpose: { type: [string, 'null'], maxLength: 1000 }
+          description: Wajib untuk `petatah_petitih`. Untuk `pasambahan`, Laravel memakai `creative` bila kosong.
+        purpose: { type: [string, 'null'], maxLength: 500 }
         education_level: { type: [string, 'null'], maxLength: 50 }
         language: { type: [string, 'null'], maxLength: 50 }
-        speaker_role: { type: [string, 'null'], maxLength: 255 }
-        audience: { type: [string, 'null'], maxLength: 255 }
-        length: { type: [string, 'null'], maxLength: 50 }
+        speaker_role: { type: [string, 'null'], maxLength: 100 }
+        audience: { type: [string, 'null'], maxLength: 200 }
+        length: { type: [string, 'null'], enum: [short, medium, long, null] }
     Expression:
       type: object
-      description: |
-        Usulan untuk Petatah-Petitih. Bentuk draf Pasambahan (pembuka, isi, penutup, penjelasan; PRD 6.4)
-        belum diputuskan.
-      additionalProperties: true
+      required: [text, meaning, interpretation, usage_context, source, verification_status, label]
       properties:
-        expression: { type: string }
+        text: { type: string }
         meaning: { type: string }
         interpretation: { type: string }
         usage_context: { type: string }
@@ -799,24 +801,40 @@ components:
           anyOf:
             - $ref: '#/components/schemas/Source'
             - type: 'null'
-        verification_status: { $ref: '#/components/schemas/VerificationStatus' }
+        verification_status: { type: string, enum: [verified, ai_generated] }
         label:
-          type: string
-          description: Ditambahkan Laravel untuk teks buatan AI. Wajib ditampilkan.
+          type: [string, 'null']
+          description: Terisi untuk teks buatan AI. Wajib ditampilkan.
+    PasambahanDraft:
+      type: object
+      required: [opening, main_script, closing, explanation]
+      properties:
+        opening: { type: string }
+        main_script: { type: string }
+        closing: { type: string }
+        explanation: { type: string }
     ExpressionResult:
       type: object
-      required: [expressions, sources, verification_status]
+      required: [expressions, pasambahan_draft, sources, verification_status, notice]
       properties:
         expressions:
           type: array
+          description: Kosong bila tidak ditemukan, atau bila hasilnya berupa `pasambahan_draft`.
           items: { $ref: '#/components/schemas/Expression' }
+        pasambahan_draft:
+          anyOf:
+            - $ref: '#/components/schemas/PasambahanDraft'
+            - type: 'null'
         sources:
           type: array
           items: { $ref: '#/components/schemas/Source' }
-        verification_status: { $ref: '#/components/schemas/VerificationStatus' }
-        label:
+        verification_status:
           type: string
-          description: Ditambahkan Laravel untuk teks buatan AI. Wajib ditampilkan.
+          enum: [verified, ai_generated, not_found]
+          description: '`not_found` berarti belum ada ungkapan tervalidasi. Tawarkan mode `creative`.'
+        notice:
+          type: [string, 'null']
+          description: Keterangan yang wajib ditampilkan bila terisi.
 
     History:
       type: object

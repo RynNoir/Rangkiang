@@ -11,20 +11,19 @@ use Illuminate\Http\JsonResponse;
 
 class ExpressionController extends Controller
 {
-    /** Label wajib dari PRD §6.3. */
-    private const CREATIVE_LABEL = 'AI-generated creative expression — not verified traditional Petatah-Petitih.';
-
-    private const DRAFT_LABEL = 'Draf AI. Urutan adat memerlukan pemeriksaan guru atau praktisi.';
+    private const LABELS = [
+        // Label wajib dari PRD §6.3.
+        'petatah_petitih' => 'AI-generated creative expression — not verified traditional Petatah-Petitih.',
+        'pasambahan' => 'Draf buatan AI. Urutan dan isi adat perlu diperiksa guru atau praktisi.',
+    ];
 
     public function generate(GenerateExpressionRequest $request, AiService $ai): JsonResponse
     {
         $input = $request->validated();
         $output = $ai->generateExpression($input);
 
-        if ($input['type'] === 'pasambahan') {
-            $output = $this->markUnverified($output, self::DRAFT_LABEL);
-        } elseif ($input['mode'] === 'creative') {
-            $output = $this->markUnverified($output, self::CREATIVE_LABEL);
+        if ($input['mode'] === 'creative') {
+            $output = $this->markAiGenerated($output, self::LABELS[$input['type']]);
         }
 
         $request->user()->generations()->create([
@@ -40,11 +39,14 @@ class ExpressionController extends Controller
      * @param  array<string, mixed>  $output
      * @return array<string, mixed>
      */
-    private function markUnverified(array $output, string $label): array
+    private function markAiGenerated(array $output, string $label): array
     {
-        $mark = ['verification_status' => 'unverified', 'label' => $label];
-        $output['expressions'] = array_map(fn (array $row) => $mark + $row, $output['expressions']);
+        $output['expressions'] = array_map(fn (array $row) => [
+            ...$row,
+            'verification_status' => 'ai_generated',
+            'label' => $row['label'] ?? $label,
+        ], $output['expressions']);
 
-        return $mark + $output;
+        return [...$output, 'verification_status' => 'ai_generated', 'notice' => $output['notice'] ?? $label];
     }
 }

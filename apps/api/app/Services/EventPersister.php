@@ -25,9 +25,9 @@ final class EventPersister
             $event = $user->events()->create($generation->input + ['generation_history_id' => $generation->id]);
 
             $event->plan()->create([
-                ...Arr::only($plan, ['event_concept', 'curriculum_mapping', 'equipment', 'cultural_scripts', 'evaluation', 'validation']),
-                'total_budget' => $plan['budget']['total_budget'],
-                'remaining_budget' => $plan['budget']['remaining_budget'],
+                ...Arr::only($plan, ['event_concept', 'curriculum_mapping', 'equipment', 'cultural_scripts', 'evaluation', 'sources', 'validation']),
+                'total_budget' => $plan['budget']['total'],
+                'remaining_budget' => $plan['budget']['remaining'],
             ]);
             $event->rundowns()->createMany($this->positioned($plan['rundown']));
             $event->tasks()->createMany($this->positioned($plan['student_groups']));

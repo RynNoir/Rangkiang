@@ -42,19 +42,22 @@ class EventResource extends JsonResource
             'event_concept' => $this->plan->event_concept,
             'curriculum_mapping' => $this->plan->curriculum_mapping,
             'rundown' => $this->rundowns->map->only([
-                'activity_name', 'start_time', 'end_time', 'duration_minutes', 'person_in_charge', 'description',
+                'activity', 'start_time', 'end_time', 'duration_minutes', 'person_in_charge', 'description',
             ]),
             'student_groups' => $this->tasks->map->only([
-                'group_name', 'number_of_students', 'assigned_responsibility', 'required_equipment',
+                'group_name', 'student_count', 'responsibility', 'equipment',
             ]),
             'equipment' => $this->plan->equipment,
             'budget' => [
                 'items' => $this->budgetItems->map->only(['item', 'quantity', 'unit_cost', 'subtotal']),
-                'total_budget' => $this->plan->total_budget,
-                'remaining_budget' => $this->plan->remaining_budget,
+                'total' => $this->plan->total_budget,
+                'available' => $this->budget,
+                'remaining' => $this->plan->remaining_budget,
+                'currency' => 'IDR',
             ],
             'cultural_scripts' => $this->plan->cultural_scripts,
             'evaluation' => $this->plan->evaluation,
+            'sources' => $this->plan->sources ?? [],
             'validation' => $this->plan->validation,
         ];
     }

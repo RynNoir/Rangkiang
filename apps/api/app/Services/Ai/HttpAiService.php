@@ -15,37 +15,42 @@ final class HttpAiService implements AiService
         'sources' => ['present', 'array'],
         'sources.*.document_title' => ['required', 'string'],
         'sources.*.page' => ['nullable', 'integer'],
-        'sources.*.verification_status' => ['required', 'string'],
+        'sources.*.verification_status' => ['required', 'in:verified,unverified'],
     ];
 
-    private const EVENT_RULES = [
+    /**
+     * Hanya memeriksa bentuk data. Rencana dengan validation.passed=false boleh berisi jam tidak valid
+     * atau angka negatif: itu urusan constraint engine, dan pelanggarannya harus sampai ke guru.
+     */
+    private const EVENT_RULES = self::SOURCE_RULES + [
         'event_concept' => ['required', 'array'],
         'curriculum_mapping' => ['present', 'array'],
-        'rundown' => ['required', 'array'],
-        'rundown.*.activity_name' => ['required', 'string', 'max:255'],
-        'rundown.*.start_time' => ['required', 'date_format:H:i'],
-        'rundown.*.end_time' => ['required', 'date_format:H:i'],
-        'rundown.*.duration_minutes' => ['required', 'integer', 'min:0'],
-        'rundown.*.person_in_charge' => ['nullable', 'string', 'max:255'],
-        'rundown.*.description' => ['nullable', 'string'],
-        'student_groups' => ['required', 'array'],
-        'student_groups.*.group_name' => ['required', 'string', 'max:255'],
-        'student_groups.*.number_of_students' => ['required', 'integer', 'min:0'],
-        'student_groups.*.assigned_responsibility' => ['required', 'string'],
-        'student_groups.*.required_equipment' => ['nullable', 'array'],
+        'rundown' => ['present', 'array'],
+        'rundown.*.activity' => ['present', 'string'],
+        'rundown.*.start_time' => ['present', 'string'],
+        'rundown.*.end_time' => ['present', 'string'],
+        'rundown.*.duration_minutes' => ['required', 'integer'],
+        'rundown.*.person_in_charge' => ['present', 'string'],
+        'rundown.*.description' => ['present', 'string'],
+        'student_groups' => ['present', 'array'],
+        'student_groups.*.group_name' => ['present', 'string'],
+        'student_groups.*.student_count' => ['required', 'integer'],
+        'student_groups.*.responsibility' => ['present', 'string'],
+        'student_groups.*.equipment' => ['present', 'array'],
         'equipment' => ['present', 'array'],
         'budget' => ['required', 'array'],
         'budget.items' => ['present', 'array'],
-        'budget.items.*.item' => ['required', 'string', 'max:255'],
-        'budget.items.*.quantity' => ['required', 'numeric', 'min:0'],
-        'budget.items.*.unit_cost' => ['required', 'integer', 'min:0'],
-        'budget.items.*.subtotal' => ['required', 'integer', 'min:0'],
-        'budget.total_budget' => ['required', 'integer', 'min:0'],
-        'budget.remaining_budget' => ['required', 'integer'],
+        'budget.items.*.item' => ['present', 'string'],
+        'budget.items.*.quantity' => ['required', 'integer'],
+        'budget.items.*.unit_cost' => ['required', 'integer'],
+        'budget.items.*.subtotal' => ['required', 'integer'],
+        'budget.total' => ['required', 'integer'],
+        'budget.remaining' => ['required', 'integer'],
         'cultural_scripts' => ['present', 'array'],
-        'evaluation' => ['present', 'array'],
+        'evaluation' => ['required', 'array'],
         'validation' => ['required', 'array'],
         'validation.passed' => ['required', 'boolean'],
+        'validation.violations' => ['present', 'array'],
         'validation.warnings' => ['present', 'array'],
     ];
 
@@ -60,7 +65,7 @@ final class HttpAiService implements AiService
         return $this->post('/internal/v1/query', $payload, self::SOURCE_RULES + [
             'answer' => ['required', 'string'],
             'related_entities' => ['present', 'array'],
-            'confidence_label' => ['required', 'string'],
+            'confidence_label' => ['required', 'in:source_supported,not_found'],
         ]);
     }
 
@@ -74,7 +79,8 @@ final class HttpAiService implements AiService
         return $this->post('/internal/v1/expressions/generate', $payload, self::SOURCE_RULES + [
             'expressions' => ['present', 'array'],
             'expressions.*' => ['array'],
-            'verification_status' => ['required', 'string'],
+            'pasambahan_draft' => ['nullable', 'array'],
+            'verification_status' => ['required', 'in:verified,ai_generated,not_found'],
         ]);
     }
 
@@ -95,7 +101,8 @@ final class HttpAiService implements AiService
                 ->acceptJson()
                 ->connectTimeout(5)
                 ->timeout($this->timeout)
-                ->post($path, $payload);
+                // Field opsional yang kosong dibuang agar AI service memakai nilai bawaannya.
+                ->post($path, array_filter($payload, fn ($value) => $value !== null));
         } catch (ConnectionException $e) {
             Log::error('AI service tidak dapat dihubungi', ['path' => $path]);
 
