@@ -13,6 +13,6 @@ class EventBudget extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['quantity' => 'float', 'unit_cost' => 'integer', 'subtotal' => 'integer'];
+        return ['quantity' => 'integer', 'unit_cost' => 'integer', 'subtotal' => 'integer'];
     }
 }

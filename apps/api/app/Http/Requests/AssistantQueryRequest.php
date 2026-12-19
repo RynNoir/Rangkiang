@@ -10,7 +10,7 @@ class AssistantQueryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'question' => ['required', 'string', 'min:3', 'max:2000'],
+            'question' => ['required', 'string', 'min:3', 'max:1000'],
         ];
     }
 }

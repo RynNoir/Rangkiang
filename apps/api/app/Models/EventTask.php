@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['position', 'group_name', 'number_of_students', 'assigned_responsibility', 'required_equipment'])]
+#[Fillable(['position', 'group_name', 'student_count', 'responsibility', 'equipment'])]
 class EventTask extends Model
 {
     public $timestamps = false;
@@ -13,6 +13,6 @@ class EventTask extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['required_equipment' => 'array'];
+        return ['equipment' => 'array'];
     }
 }

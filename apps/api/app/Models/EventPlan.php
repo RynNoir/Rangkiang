@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 #[Fillable([
     'event_concept', 'curriculum_mapping', 'equipment', 'cultural_scripts',
-    'evaluation', 'validation', 'total_budget', 'remaining_budget',
+    'evaluation', 'sources', 'validation', 'total_budget', 'remaining_budget',
 ])]
 class EventPlan extends Model
 {
@@ -20,6 +20,7 @@ class EventPlan extends Model
             'equipment' => 'array',
             'cultural_scripts' => 'array',
             'evaluation' => 'array',
+            'sources' => 'array',
             'validation' => 'array',
             'total_budget' => 'integer',
             'remaining_budget' => 'integer',
