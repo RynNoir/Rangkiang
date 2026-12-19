@@ -114,7 +114,7 @@ function PriceTable({ caption, rows }: { caption: string; rows: PricedRow[] }) {
           </Cell>
           <Cell className={cn(WIDE, "w-24 text-right")}>{formatNumber(row.quantity)}</Cell>
           <Cell className={cn(WIDE, "w-36 text-right")}>{formatRupiah(row.price)}</Cell>
-          <Cell className="w-32 text-right md:w-36">{formatRupiah(row.subtotal)}</Cell>
+          <Cell className="w-32 text-right whitespace-nowrap md:w-36">{formatRupiah(row.subtotal)}</Cell>
         </tr>
       ))}
     </Table>
