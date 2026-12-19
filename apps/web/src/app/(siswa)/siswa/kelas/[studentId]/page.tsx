@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { Clock, Mic, MicOff } from "lucide-react";
 import { db, schema } from "@/db";
+import { ROLE_ABOUT } from "@/lib/labels";
 import { Shell } from "@/components/shell";
 import { Practice } from "@/components/siswa/practice";
 import { requirePageUser } from "@/lib/auth";
@@ -61,7 +62,15 @@ export default async function MyRole({ params }: PageProps<"/siswa/kelas/[studen
           {role.name}
         </h1>
         {student.isBackup && <p className="mt-1 text-[15px] font-medium text-warning">Kamu cadangan: siap menggantikan bila pembicara utama berhalangan.</p>}
+        <p className="mt-2 text-sm font-medium text-muted-foreground">{role.speaks ? "Peran berbicara: kamu membawakan kato sambah." : "Peran tidak berbicara: kamu hadir dan bertugas tanpa dialog."}</p>
         <p className="mt-2">{role.task}</p>
+        {ROLE_ABOUT[role.id] && (
+          <div className="mt-4 rounded-lg bg-card/70 p-4">
+            <p className="text-sm font-semibold">Apa arti peran ini?</p>
+            <p className="mt-1 text-[15px]">{ROLE_ABOUT[role.id]}</p>
+            <p className="mt-2 text-[12px] text-muted-foreground">Arti bebas, ditulis tim.</p>
+          </div>
+        )}
       </section>
 
       {!role.speaks && (

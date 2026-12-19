@@ -4,6 +4,7 @@ import { db, schema } from "@/db";
 import { aiConfigured, transcribe } from "@/lib/ai/gemini";
 import { requireUser } from "@/lib/auth";
 import { loadMembership } from "@/lib/classes";
+import { rateLimit } from "@/lib/rate-limit";
 import { handle, HttpError, ok } from "@/lib/http";
 import { turnsForRole, unitForRole } from "@/lib/readiness";
 import { scoreTurn } from "@/lib/scoring";
@@ -20,6 +21,8 @@ const fields = z.object({ studentId: z.uuid(), turnId: z.string().min(1).max(80)
  */
 export const POST = handle(async (req: Request) => {
   const user = await requireUser("siswa");
+  // Setiap unggahan memanggil Gemini dan menyimpan audio: 30 per 10 menit per siswa.
+  rateLimit(`rec:${user.id}`, 30, 10 * 60_000);
   if (Number(req.headers.get("content-length") ?? 0) > MAX_AUDIO_BYTES + 64 * 1024) {
     throw new HttpError("PAYLOAD_TOO_LARGE", "Rekaman terlalu panjang. Batasnya sekitar 2 MB (1–2 menit).");
   }

@@ -17,6 +17,6 @@ export const GET = handle(async (_req: Request, ctx: RouteContext<"/api/recordin
   const allowed = row && (user.role === "guru" ? row.teacher === user.id : row.studentUser === user.id);
   if (!allowed) throw new HttpError("NOT_FOUND", "Rekaman tidak ditemukan.");
   return new Response(new Uint8Array(row.audio), {
-    headers: { "content-type": row.mime, "content-length": String(row.audio.length), "cache-control": "private, max-age=3600" },
+    headers: { "content-type": row.mime, "content-length": String(row.audio.length), "cache-control": "private, max-age=3600", "x-content-type-options": "nosniff" },
   });
 });

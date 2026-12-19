@@ -4,7 +4,7 @@ Aplikasi Rangkiang (Next.js full stack). Panduan setup ada di [README utama](../
 
 ## Alur
 - **Akun:** `/daftar` (guru atau siswa, username + sandi) dan `/masuk`. Sesi disimpan di tabel `sessions`; `src/proxy.ts` mengarahkan guru ke `/` dan siswa ke `/siswa`.
-- **Guru:** `/` pilih acara → `/acara/[slug]` pengetahuan → `/acara/[slug]/buat` → `/kelas/[id]`: bagikan kode, tunggu siswa bergabung, susun peran dari siswa yang sudah masuk, lalu "Bagikan peran". Pantau di `/kesiapan`, dengar rekaman di `/rekaman`, beri nilai akhir di `/kelas/[id]/siswa/[studentId]`.
+- **Guru:** `/` tulis acara yang ingin dibuat (AI hanya memilih dari data acara sekolah; acara di luar data mendapat saran acara serupa) → `/acara/[slug]` pengetahuan → `/acara/[slug]/buat` → `/kelas/[id]`: bagikan kode, tunggu siswa bergabung, susun peran dari siswa yang sudah masuk, lalu "Bagikan peran". Pantau di `/kesiapan`, dengar rekaman di `/rekaman`, beri nilai akhir di `/kelas/[id]/siswa/[studentId]`.
 - **Siswa:** `/siswa` masukkan kode kelas → tunggu peran → `/siswa/kelas/[studentId]` latihan per giliran (rekam suara atau ketik). Rekaman dikirim ke guru.
 
 ## Acara
@@ -16,6 +16,8 @@ Setiap giliran dipotong pendek (paling banyak sekitar 20 kata) tanpa mengubah te
 
 ## Rekaman
 Audio disimpan di Postgres (`recordings.audio`, paling besar 2 MB, paling lama 90 detik). Bila `GEMINI_API_KEY` diisi, Gemini mentranskripsi audio dan kode menghitung skor kesesuaian kalimat. Tanpa kunci, status rekaman "menunggu" dan guru mendengarkan sendiri. Nilai akhir selalu dari guru.
+
+Batas permintaan (memori satu proses): login 10 per 15 menit per IP+nama, unggah rekaman 30 per 10 menit per siswa, cari acara 30 per 10 menit per guru.
 
 ## Penilaian (MVP)
 Latihan hanya menilai **kesesuaian kalimat**: kalimat siswa dibandingkan dengan kalimat naskah setelah dinormalisasi (huruf kecil, tanpa tanda baca, varian ejaan disamakan).

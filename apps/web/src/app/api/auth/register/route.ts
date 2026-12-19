@@ -2,6 +2,7 @@ import { z } from "zod";
 import { db, schema } from "@/db";
 import { hashPassword, startSession } from "@/lib/auth";
 import { handle, HttpError, ok, readJson } from "@/lib/http";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 const body = z.object({
   username: z
@@ -17,6 +18,8 @@ const body = z.object({
 /** Daftar akun guru atau siswa, lalu langsung masuk. */
 export const POST = handle(async (req: Request) => {
   const { username, displayName, password, role } = await readJson(req, body);
+  // Longgar per IP: satu sekolah sering berbagi satu IP (NAT).
+  rateLimit(`register:${clientIp(req)}`, 100, 60 * 60_000);
   const [user] = await db
     .insert(schema.users)
     .values({ username, displayName, role, passwordHash: await hashPassword(password) })
