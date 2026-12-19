@@ -1,10 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronDown } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useForm, useWatch, type FieldErrors } from "react-hook-form";
 import { Button } from "@/components/ui/button";
+import { Disclosure } from "@/components/ui/disclosure";
 import { SelectField, TextareaField } from "@/components/ui/field";
 import { FormError } from "@/components/ui/form-error";
 import { TextField } from "@/components/ui/text-field";
@@ -77,31 +77,25 @@ export function EventForm({ error, onSubmit }: { error: Error | null; onSubmit: 
         {...form.register("objective")}
       />
 
-      <details ref={optionalRef} className="group border-y">
-        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between font-medium [&::-webkit-details-marker]:hidden">
-          Tambah detail (opsional)
-          <ChevronDown aria-hidden="true" className="size-5 group-open:rotate-180" />
-        </summary>
-        <div className="flex flex-col gap-5 pt-1 pb-6">
-          <TextField label="Nama sekolah" error={errors.school_name?.message} {...form.register("school_name")} />
-          <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
-            <TextField label="Tanggal" type="date" error={errors.event_date?.message} {...form.register("event_date")} />
-            <TextField label="Tempat" placeholder="Contoh: Aula sekolah" error={errors.location?.message} {...form.register("location")} />
-          </div>
-          <TextareaField
-            label="Perlengkapan yang sudah ada"
-            hint="Tulis satu perlengkapan per baris."
-            error={errors.available_equipment?.message}
-            {...form.register("available_equipment")}
-          />
-          <TextareaField
-            label="Kebutuhan lain"
-            placeholder="Contoh: ada siswa yang alergi kacang"
-            error={errors.additional_requirements?.message}
-            {...form.register("additional_requirements")}
-          />
+      <Disclosure ref={optionalRef} title="Tambah detail (opsional)">
+        <TextField label="Nama sekolah" error={errors.school_name?.message} {...form.register("school_name")} />
+        <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
+          <TextField label="Tanggal" type="date" error={errors.event_date?.message} {...form.register("event_date")} />
+          <TextField label="Tempat" placeholder="Contoh: Aula sekolah" error={errors.location?.message} {...form.register("location")} />
         </div>
-      </details>
+        <TextareaField
+          label="Perlengkapan yang sudah ada"
+          hint="Tulis satu perlengkapan per baris."
+          error={errors.available_equipment?.message}
+          {...form.register("available_equipment")}
+        />
+        <TextareaField
+          label="Kebutuhan lain"
+          placeholder="Contoh: ada siswa yang alergi kacang"
+          error={errors.additional_requirements?.message}
+          {...form.register("additional_requirements")}
+        />
+      </Disclosure>
 
       <FormError message={errors.root?.message} />
       <Button type="submit" className="w-full md:w-auto md:self-start">

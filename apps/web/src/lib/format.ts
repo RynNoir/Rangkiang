@@ -17,6 +17,14 @@ export function formatDuration(minutes: number): string {
   return rest === 0 ? `${hours} jam` : `${hours} jam ${rest} menit`;
 }
 
+/** Contoh: 15 Januari 2027. Tanggal tanpa jam (YYYY-MM-DD) tidak bergeser karena zona waktu. */
+export function formatDate(value: string): string {
+  return new Intl.DateTimeFormat("id-ID", {
+    dateStyle: "long",
+    timeZone: value.length === 10 ? "UTC" : undefined,
+  }).format(new Date(value));
+}
+
 /** Membaca bilangan bulat yang boleh memakai "Rp" dan titik ribuan. `null` bila bukan bilangan bulat. */
 export function parseInteger(text: string): number | null {
   const digits = text.replace(/^\s*Rp/i, "").trim();

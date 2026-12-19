@@ -44,14 +44,14 @@ export function SideNav() {
   );
 }
 
-/** Menu bawah untuk ponsel. */
+/** Menu bawah untuk ponsel. Disembunyikan bila halaman menampilkan ActionBar. */
 export function BottomNav() {
   const active = activeHref(usePathname(), NAV_ITEMS.map((item) => item.href));
 
   return (
     <nav
       aria-label="Menu utama"
-      className="fixed inset-x-0 bottom-0 z-10 border-t bg-background px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-10 border-t bg-background px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden in-[:root:has([data-action-bar])]:hidden"
     >
       <ul className="grid grid-cols-4">
         {NAV_ITEMS.map(({ href, shortLabel, icon: Icon }) => (

@@ -244,12 +244,14 @@ function eventPlan(input: EventInput): EventPlan {
       student_count:
         Math.floor(input.participants / groupCount) + (index < input.participants % groupCount ? 1 : 0),
       responsibility: "[Contoh] Tugas kelompok",
-      equipment: [],
+      equipment: index === 0 ? ["[Contoh] Tikar", "[Contoh] Dulang"] : [],
     })),
-    equipment: items.map(({ unit_cost, ...row }) => ({ ...row, unit_price: unit_cost, notes: "" })),
+    equipment: items.map(({ unit_cost, ...row }) => ({ ...row, unit_price: unit_cost, notes: "[Contoh] Catatan barang" })),
     budget: { items, total, available: input.budget, remaining: input.budget - total, currency: "IDR" },
     cultural_scripts: [
       { kind: "opening", content: "[Contoh] Naskah pembukaan.", source: null, verification_status: "unverified" },
+      { kind: "petatah_petitih", content: "[Contoh] Baris pertama,\n[Contoh] baris kedua.", source: SOURCE.document_title, verification_status: "unverified" },
+      { kind: "closing", content: "[Contoh] Naskah penutup.", source: null, verification_status: "unverified" },
     ],
     evaluation: {
       indicators: [{ aspect: "[Contoh] Partisipasi siswa", indicator: "[Contoh] Indikator" }],

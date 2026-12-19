@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { eventInputSchema } from "./api/schemas";
 import { EMPTY_EVENT_FORM, eventFormSchema, type EventFormValues } from "./event-form";
-import { formatDuration, formatRupiah, parseInteger } from "./format";
+import { formatDate, formatDuration, formatRupiah, parseInteger } from "./format";
 
 const DEMO: EventFormValues = {
   ...EMPTY_EVENT_FORM,
@@ -75,6 +75,8 @@ describe("format", () => {
     ["1,5", null],
     ["", null],
   ])("parseInteger(%s)", (text, expected) => expect(parseInteger(text)).toBe(expected));
+
+  it("menulis tanggal", () => expect(formatDate("2027-01-15")).toBe("15 Januari 2027"));
 
   it("menulis rupiah dan durasi", () => {
     expect(formatRupiah(-150_000)).toBe("-Rp150.000");
