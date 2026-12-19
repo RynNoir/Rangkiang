@@ -204,9 +204,19 @@ function expression(input: ExpressionInput) {
         verification_status: "ai_generated",
         label,
       },
+      {
+        text: "[Contoh] Ungkapan dari dokumen",
+        meaning: "[Contoh] Arti dalam bahasa Indonesia",
+        interpretation: "[Contoh] Tafsir",
+        usage_context: input.context,
+        source: SOURCE,
+        verification_status: "unverified",
+        label: "Ungkapan tercatat dalam sumber; belum divalidasi validator budaya.",
+      },
     ],
+    sources: [SOURCE],
     verification_status: "ai_generated",
-    notice: label,
+    notice: `${label} Ungkapan bersumber tetap perlu divalidasi.`,
   };
 }
 

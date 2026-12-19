@@ -1,6 +1,8 @@
 import { Sources } from "@/components/sources";
+import { CopyButton } from "@/components/ui/copy-button";
 import { VerificationLabel } from "@/components/verification-label";
 import type { ExpressionResult as Result } from "@/lib/api";
+import { draftCopyText, expressionCopyText } from "@/lib/expression-form";
 
 export function ExpressionResult({ result }: { result: Result }) {
   const { expressions, pasambahan_draft: draft, notice } = result;
@@ -29,6 +31,7 @@ export function ExpressionResult({ result }: { result: Result }) {
                   />
                 )}
               </dl>
+              <CopyButton text={expressionCopyText(row)} label="Salin ungkapan" />
             </section>
           ))}
         </div>
@@ -43,6 +46,7 @@ export function ExpressionResult({ result }: { result: Result }) {
             <Item label="Penutup" value={draft.closing} />
             <Item label="Penjelasan" value={draft.explanation} />
           </dl>
+          <CopyButton text={draftCopyText(draft, notice)} label="Salin draf" />
         </div>
       )}
 

@@ -34,7 +34,7 @@ export function Tabs({ label, tabs }: { label: string; tabs: Tab[] }) {
 
   return (
     <div>
-      <div role="tablist" aria-label={label} onKeyDown={handleKeyDown} className="flex justify-between border-b md:justify-start md:gap-8">
+      <div role="tablist" aria-label={label} onKeyDown={handleKeyDown} className={cn("flex border-b md:justify-start md:gap-8", tabs.length > 2 ? "justify-between" : "gap-8")}>
         {tabs.map((tab, index) => (
           <button
             key={tab.label}
