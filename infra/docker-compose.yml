@@ -14,10 +14,43 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      # Lewat TCP: server sementara saat inisialisasi hanya membuka socket, jadi belum dianggap sehat.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # Menyalakan postgres, lalu memasang migrasi AI Engineer yang belum pernah dijalankan:
+  #   docker compose -f infra/docker-compose.yml run --rm knowledge-migrate
+  # Aman diulang dan tidak mengubah schema app. Tidak ikut `up`, karena `up --wait` menganggap
+  # container yang sudah selesai sebagai kegagalan.
+  knowledge-migrate:
+    profiles: [tools]
+    image: pgvector/pgvector:pg17
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB:-pasambahan}
+      PGUSER: ${POSTGRES_USER:-pasambahan}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-pasambahan}
+      PGOPTIONS: -c client_min_messages=warning
+    volumes:
+      - ../apps/ai-service/db/migrations:/migrations:ro
+    entrypoint: ["bash", "-euc"]
+    command:
+      - |
+        sql() { psql -qAt -v ON_ERROR_STOP=1 "$$@"; }
+        sql -c 'CREATE TABLE IF NOT EXISTS public.knowledge_migrations (filename text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())'
+        for file in /migrations/*.sql; do
+          name=$$(basename "$$file")
+          applied=$$(sql -c "SELECT 1 FROM public.knowledge_migrations WHERE filename = '$$name'")
+          if [ -z "$$applied" ]; then
+            sql --single-transaction -f "$$file" -c "INSERT INTO public.knowledge_migrations (filename) VALUES ('$$name')"
+            echo "Dipasang: $$name"
+          fi
+        done
 
 volumes:
   postgres_data:
