@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+/* Nilai dan aturan pemakaian: apps/web/DESIGN.md. Aplikasi hanya punya tema terang. */
+:root {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #1f1a17;
+  --muted: #f3f1ee;
+  --muted-foreground: #5c5551;
+  --primary: #f5c21b;
+  --primary-foreground: #1f1a17;
+  --border: #e6e2de;
+  --input: #857c76;
+  --highlight: #fff0b3;
+  --destructive: #a61c28;
+  --ring: #3d4f9f;
+  --verified: #1e6b3c;
+  --unverified: #8a5300;
+  --ai-creative: #3d4f9f;
+  --marawa-black: #1f1a17;
+  --marawa-red: #a61c28;
+  --marawa-yellow: #f5c21b;
+}
+
+@theme inline {
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-highlight: var(--highlight);
+  --color-destructive: var(--destructive);
+  --color-ring: var(--ring);
+  --color-verified: var(--verified);
+  --color-unverified: var(--unverified);
+  --color-ai-creative: var(--ai-creative);
+  --color-marawa-black: var(--marawa-black);
+  --color-marawa-red: var(--marawa-red);
+  --color-marawa-yellow: var(--marawa-yellow);
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans text-base leading-[1.55] antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
