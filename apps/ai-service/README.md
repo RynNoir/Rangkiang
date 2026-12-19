@@ -75,18 +75,31 @@ Rules enforced by the database:
 - `ai_generated` expressions can never be `verified`.
 - Relationships require `source_id` (a document), `confidence` in 0..1, and a known `relation_type`; they start `unverified`.
 
-Local dev database (port 5434, localhost only; migration runs on first start of an empty volume):
+The database is the team's shared Postgres (schemas `app` and `knowledge`), see `docs/DATABASE.md`.
+From the repo root:
 ```bash
-docker compose up -d --wait
-KNOWLEDGE_DATABASE_URL=postgresql://pasambahan:pasambahan_dev@127.0.0.1:5434/pasambahan .venv/bin/pytest -q
-docker compose down -v   # wipe and re-run the migration from scratch
+docker compose -f infra/docker-compose.yml run --rm knowledge-migrate   # start postgres, apply db/migrations
+gunzip -c apps/ai-service/db/seed/knowledge_data.sql.gz \
+  | docker compose -f infra/docker-compose.yml exec -T postgres \
+    psql -q -U pasambahan -d pasambahan -v ON_ERROR_STOP=1 --single-transaction   # load the knowledge snapshot
 ```
-The team-wide stack (one Postgres with schemas `app` and `knowledge`) belongs in `infra/docker-compose.yml`.
+Then set `KNOWLEDGE_DATABASE_URL=postgresql://pasambahan:pasambahan@127.0.0.1:5432/pasambahan` in `apps/ai-service/.env`.
+
+`db/seed/knowledge_data.sql.gz` holds the ingested sources, chunks, embeddings and AI-extracted graph (all
+`unverified`), so teammates need no Gemini key to get retrieval working. Loading it replaces everything in
+schema `knowledge` and leaves schema `app` alone; it is safe to repeat. Refresh it after re-running ingest or graph:
+```bash
+docker compose -f infra/docker-compose.yml exec -T postgres pg_dump -U pasambahan -d pasambahan \
+  --data-only --schema=knowledge --no-owner --no-privileges > /tmp/knowledge.sql
+```
+then prepend the `TRUNCATE` header from the current snapshot and gzip it to the same path.
+
+Database tests: `KNOWLEDGE_DATABASE_URL=postgresql://pasambahan:pasambahan@127.0.0.1:5432/pasambahan .venv/bin/pytest -q`
+(they roll back or use unique names).
 
 ## Ingestion
 `data/sources/*.md` -> 200-word chunks (40-word overlap, never crossing a page marker) -> `gemini-embedding-001` (768 dims) -> Postgres.
 ```bash
-docker compose up -d --wait
 .venv/bin/python -m app.ingest   # needs KNOWLEDGE_DATABASE_URL; unchanged sources are skipped
 ```
 Free tier embeds about 100 texts per minute; the CLI waits and retries automatically.

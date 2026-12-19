@@ -1,8 +1,8 @@
 """Checks the knowledge schema rules against a real Postgres.
 
-Run with the dev database up:
-    docker compose up -d --wait
-    KNOWLEDGE_DATABASE_URL=postgresql://pasambahan:pasambahan_dev@127.0.0.1:5434/pasambahan .venv/bin/pytest -q
+Run with the shared database up (docs/DATABASE.md):
+    docker compose -f infra/docker-compose.yml run --rm knowledge-migrate
+    KNOWLEDGE_DATABASE_URL=postgresql://pasambahan:pasambahan@127.0.0.1:5432/pasambahan .venv/bin/pytest -q
 Skipped when KNOWLEDGE_DATABASE_URL is not set. Every test rolls back, so the database stays clean.
 """
 
