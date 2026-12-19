@@ -18,7 +18,7 @@ describe("checkData", () => {
   it("rejects a turn whose text differs from the source page", () => {
     const ev = structuredClone(events[0]);
     const turn = ev.units.find((u) => u.demo)!.turns[0];
-    turn.text = turn.text.replace("Ampun", "Maaf");
+    turn.text = `${turn.text} kato-tambahan`;
     expect(checkData([ev], sources, sourceTexts).some((e) => e.includes("tidak verbatim"))).toBe(true);
   });
 

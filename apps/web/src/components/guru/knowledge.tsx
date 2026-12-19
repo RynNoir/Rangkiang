@@ -4,8 +4,8 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { Mic, MicOff, Sparkles } from "lucide-react";
 import { RangkiangMark } from "@/components/brand";
-import { NeedsConfirm, SourceRef } from "@/components/labels";
-import type { EventData, Source } from "@/lib/events";
+import { NeedsConfirm } from "@/components/labels";
+import type { EventData } from "@/lib/events";
 import type { Knowledge } from "@/lib/ai/knowledge";
 
 function Card({ title, index, onShown, children }: { title: string; index: number; onShown: () => void; children: React.ReactNode }) {
@@ -33,16 +33,16 @@ export function MeaningCard({ knowledge }: { knowledge: Knowledge | null }) {
           <p className="mt-3 flex items-center gap-1.5 text-[13px] text-muted-foreground">
             {knowledge.origin === "ai" ? (
               <>
-                <Sparkles className="size-3.5" aria-hidden="true" /> Diringkas AI dari catatan bersumber di bawah.
+                <Sparkles className="size-3.5" aria-hidden="true" /> Diringkas AI dari catatan acara di bawah.
               </>
             ) : (
-              "Dari catatan bersumber (ringkasan AI belum tersedia)."
+              "Dari catatan acara (ringkasan AI belum tersedia)."
             )}
           </p>
         </>
       ) : (
         <div className="mt-3 flex flex-col gap-2 motion-safe:animate-pulse" role="status">
-          <span className="text-sm text-muted-foreground">Menyusun pengetahuan dari sumber…</span>
+          <span className="text-sm text-muted-foreground">Menyusun pengetahuan acara…</span>
           <div className="h-4 rounded bg-muted" />
           <div className="h-4 w-4/5 rounded bg-muted" />
         </div>
@@ -51,11 +51,11 @@ export function MeaningCard({ knowledge }: { knowledge: Knowledge | null }) {
   );
 }
 
-export function KnowledgeCards({ event, sources }: { event: EventData; sources: Source[] }) {
+export function KnowledgeCards({ event }: { event: EventData }) {
   const [shown, setShown] = useState(0);
-  const total = 5;
+  // Sumber disembunyikan di UI (keputusan tim 19 Des 2026); datanya tetap bersumber dan dicek check:data.
+  const total = 4;
   const done = () => setShown((n) => Math.min(total, n + 1));
-  const src = (id: string | null) => sources.find((s) => s.id === id);
   const role = (id: string) => event.roles.find((r) => r.id === id)?.name ?? id;
 
   return (
@@ -74,10 +74,7 @@ export function KnowledgeCards({ event, sources }: { event: EventData; sources: 
                 <p className="font-medium">{s.name}</p>
                 <p className="text-[15px] text-muted-foreground">{s.description}</p>
                 {s.speakers.length > 0 && <p className="mt-1 text-sm">Berbicara: {s.speakers.map(role).join(", ")}</p>}
-                <div className="mt-1 flex flex-wrap items-center gap-2">
-                  {s.source_id && <SourceRef source={src(s.source_id)} page={s.ref} />}
-                  {!s.confirmed && <NeedsConfirm />}
-                </div>
+                {!s.confirmed && <NeedsConfirm className="mt-1" />}
               </div>
             </li>
           ))}
@@ -94,10 +91,7 @@ export function KnowledgeCards({ event, sources }: { event: EventData; sources: 
                 {r.required && <span className="text-[13px] text-muted-foreground">wajib</span>}
               </div>
               <p className="text-[15px] text-muted-foreground">{r.task}</p>
-              <div className="mt-1 flex flex-wrap items-center gap-2">
-                {r.source_id && <SourceRef source={src(r.source_id)} page={r.ref} />}
-                {!r.confirmed && <NeedsConfirm />}
-              </div>
+              {!r.confirmed && <NeedsConfirm className="mt-1" />}
             </li>
           ))}
         </ul>
@@ -109,10 +103,7 @@ export function KnowledgeCards({ event, sources }: { event: EventData; sources: 
             <li key={it.id}>
               <p className="font-medium">{it.name}</p>
               <p className="text-[15px] text-muted-foreground">{it.description}</p>
-              <div className="flex flex-wrap items-center gap-2">
-                <SourceRef source={src(it.source_id)} page={it.ref} />
-                {!it.confirmed && <NeedsConfirm />}
-              </div>
+              {!it.confirmed && <NeedsConfirm className="mt-1" />}
             </li>
           ))}
         </ul>
@@ -135,32 +126,11 @@ export function KnowledgeCards({ event, sources }: { event: EventData; sources: 
                 <span className="text-[13px] font-medium text-muted-foreground">Arti bebas{x.meaning_origin === "ai" ? " (AI)" : ""}: </span>
                 {x.meaning_id}
               </p>
-              <SourceRef source={src(x.source_id)} page={x.page} />
             </li>
           ))}
         </ul>
       </Card>
 
-      <Card title="Sumber" index={4} onShown={done}>
-        <ul className="flex flex-col gap-4">
-          {sources.map((s) => (
-            <li key={s.id}>
-              <p className="font-medium">{s.title}</p>
-              <p className="text-[15px] text-muted-foreground">
-                {s.authors} ({s.year ?? "t.t."}). {s.region}.
-              </p>
-              <p className="text-[13px] text-muted-foreground">
-                {s.status === "dipakai" ? "Dipakai" : "Kandidat"} · {event.validation.status === "divalidasi" ? "Divalidasi" : "Belum divalidasi juru sambah"} · {s.license}
-              </p>
-              {s.url && (
-                <a href={s.url} target="_blank" rel="noreferrer" className="text-sm font-medium text-primary underline underline-offset-2">
-                  Buka sumber
-                </a>
-              )}
-            </li>
-          ))}
-        </ul>
-      </Card>
     </div>
   );
 }

@@ -51,7 +51,7 @@ export default function Home() {
               <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
                 <dt className="text-muted-foreground">Jenjang</dt>
                 <dd>{e.levels.map((l) => LEVEL_GROUP_LABEL[l]).join(", ")}</dd>
-                <dt className="text-muted-foreground">Sumber</dt>
+                <dt className="text-muted-foreground">Daerah</dt>
                 <dd>{e.region}</dd>
               </dl>
             </Link>
