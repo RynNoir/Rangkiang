@@ -28,6 +28,16 @@ Membuat akun `guru.demo@example.com` (password `demo-pasambahan`) beserta riwaya
 
 API key Gemini hanya ada di AI service, tidak di sini.
 
+### Memakai AI service asli
+1. Siapkan schema `knowledge` sesuai [`docs/DATABASE.md`](../../docs/DATABASE.md), lalu isi datanya sesuai [`apps/ai-service/README.md`](../ai-service/README.md).
+2. Salin `apps/ai-service/.env.example` ke `.env`, lalu isi `GEMINI_API_KEY` dan `AI_SERVICE_TOKEN`.
+3. Di `apps/api/.env`, set `AI_SERVICE_MOCK=false` dan `AI_SERVICE_TOKEN` yang sama.
+4. Dari folder utama repo, nyalakan AI service lewat Docker, tanpa memasang Python:
+```bash
+docker compose -f infra/docker-compose.yml --profile ai up -d --build --wait
+```
+Jalankan lagi perintah itu setelah kode atau `.env` AI service berubah. Log: `docker compose -f infra/docker-compose.yml --profile ai logs ai-service`. Untuk mematikannya saja, ganti `logs` dengan `stop`.
+
 ## Test
 ```bash
 php artisan test          # SQLite in-memory
