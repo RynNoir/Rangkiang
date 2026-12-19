@@ -65,6 +65,24 @@ Behaviour Laravel can rely on:
 - `expressions/generate`: `mode=creative` output has `verification_status=ai_generated` and a label; `mode=verified` returns `not_found` when no validated expression exists.
 - Latency: typically 5–10 s; worst case about 3 × `GEMINI_TIMEOUT_SECONDS` for an event plan. Set Laravel's HTTP timeout accordingly.
 
+## Knowledge database (schema `knowledge`)
+Draft migration: `db/migrations/001_knowledge_schema.sql` (PostgreSQL 17 + pgvector, PRD 5.3).
+Tables: `documents`, `document_chunks` (Indonesian full-text index), `embeddings` (`vector(768)`, HNSW cosine),
+`cultural_entities`, `cultural_relationships`, `cultural_expressions`, `source_references`, `validation_records`.
+
+Rules enforced by the database:
+- A row can only be `verified` if it points at a `validation_records` row (a real validator).
+- `ai_generated` expressions can never be `verified`.
+- Relationships require `source_id` (a document), `confidence` in 0..1, and a known `relation_type`; they start `unverified`.
+
+Local dev database (port 5434, localhost only; migration runs on first start of an empty volume):
+```bash
+docker compose up -d --wait
+KNOWLEDGE_DATABASE_URL=postgresql://pasambahan:pasambahan_dev@127.0.0.1:5434/pasambahan .venv/bin/pytest -q
+docker compose down -v   # wipe and re-run the migration from scratch
+```
+The team-wide stack (one Postgres with schemas `app` and `knowledge`) belongs in `infra/docker-compose.yml`.
+
 ## Current limitation
-The knowledge base (pgvector + graph) is not built yet, so retrieval returns nothing:
+Sources are collected (`data/sources/`) and the schema exists, but ingestion is not built yet, so retrieval returns nothing:
 `query` answers `not_found`, verified expressions return `not_found`, and event plans mark every cultural script `unverified`.
