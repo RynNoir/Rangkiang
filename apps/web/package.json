@@ -4,22 +4,29 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "npm run check:data",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:data": "tsx scripts/check-data.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "tsx --env-file-if-exists=.env.local src/db/seed.ts"
   },
   "dependencies": {
-    "@hookform/resolvers": "^7.0.22",
-    "@tanstack/react-query": "^5.108.9",
+    "@google/genai": "^3.12.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "drizzle-orm": "^0.45.4",
+    "fastest-levenshtein": "^1.0.16",
     "lucide-react": "^1.94.0",
+    "motion": "^15.0.3",
     "next": "16.5.3",
+    "postgres": "^4.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-hook-form": "^7.94.0",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
   },
@@ -28,9 +35,11 @@
     "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vitest": "^5.1.2"
   }
