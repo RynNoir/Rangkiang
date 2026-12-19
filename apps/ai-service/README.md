@@ -62,7 +62,7 @@ Behaviour Laravel can rely on:
   `data.validation.passed=false` (HTTP 200) means the plan still breaks a constraint after 2 auto-revisions;
   show `validation.violations` and `validation.warnings` to the teacher.
 - `query`: `confidence_label` is `source_supported` or `not_found`; `sources` only ever contains retrieved documents.
-- `expressions/generate`: `mode=creative` output has `verification_status=ai_generated` and a label; `mode=verified` returns `not_found` when no validated expression exists.
+- `expressions/generate`: `mode=creative` output has `verification_status=ai_generated` and a label; `mode=verified` returns only validator-approved catalogue expressions (`app.validate`) and `not_found` when none matches.
 - Latency: typically 5–10 s; worst case about 3 × `GEMINI_TIMEOUT_SECONDS` for an event plan. Set Laravel's HTTP timeout accordingly.
 
 ## Knowledge database (schema `knowledge`)
@@ -114,8 +114,21 @@ verbatim in the cited chunk, both ends are extracted entities, and the type is a
 AI-extracted). Stored relations are `extracted_by='ai'`, `unverified`, with page + quote in `source_references`.
 `retrieve()` adds one-hop facts from entities named in the query; `/query` returns those entities first in `related_entities`.
 
+## Expression catalogue and validation (verified mode)
+```bash
+.venv/bin/python -m app.catalog                      # after app.ingest; unchanged documents are skipped
+.venv/bin/python -m app.validate list                # unverified expressions with document and page
+.venv/bin/python -m app.validate decide 12 verified --validator "Nama Lengkap" --role "guru senior BAM" --notes "..."
+```
+`app.catalog` asks Gemini for petatah-petitih, pantun and pasambahan lines quoted in each chunk and keeps one only if
+it appears verbatim there; rows are `origin='traditional'`, `unverified`, with page + quote in `source_references`.
+`app.validate` is the only way to reach `verified`: it writes a `validation_records` row (name, role, decision, notes)
+and applies it (`rejected` hides the row, `needs_revision` keeps it unverified). Record only decisions a real person made.
+`mode=verified` serves verified rows whose text, meaning or usage matches the context; it never falls back to
+unverified or unrelated expressions. Re-running the catalogue never deletes a row a validator decided on.
+
 ## Current limitation
 - Graph traversal is one hop. A verbatim quote proves the text exists, not that it states the relation; relations stay `unverified` for validator review. Model confidence is often 1.0 and should not be read as accuracy.
 - All sources are `unverified` until a validator signs them off, so answers and scripts are labelled accordingly.
-- Verified-mode expressions return `not_found`: `cultural_expressions` has no validated rows yet.
+- Verified mode returns `not_found` until a validator approves catalogue rows with `app.validate`.
 - Sources with `pdf_page` markers return `page: null` (no printed page number is guessed).

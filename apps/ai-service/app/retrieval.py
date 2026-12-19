@@ -110,10 +110,51 @@ def retrieve(query: str, limit: int = 8) -> list[Chunk]:
         raise gemini.AIUnavailable("Knowledge base is unavailable") from exc
 
 
+_EXPRESSIONS_SQL = """
+WITH q AS (
+    SELECT to_tsquery('indonesian', replace(plainto_tsquery('indonesian', %(t)s)::text, '&', '|')) AS q
+),
+e AS (
+    SELECT e.*, to_tsvector('indonesian', concat_ws(' ', e.text, e.meaning, e.interpretation, e.usage_context)) AS tsv
+    FROM knowledge.cultural_expressions e
+    WHERE e.verification_status = 'verified' AND e.expression_type = %(k)s
+)
+SELECT e.text, coalesce(e.meaning, ''), coalesce(e.interpretation, ''), coalesce(e.usage_context, ''),
+       d.title, r.page, d.verification_status
+FROM e CROSS JOIN q
+JOIN LATERAL (
+    SELECT document_id, page FROM knowledge.source_references WHERE expression_id = e.id ORDER BY id LIMIT 1
+) r ON true
+JOIN knowledge.documents d ON d.id = r.document_id
+WHERE d.verification_status <> 'rejected' AND (numnode(q.q) = 0 OR e.tsv @@ q.q)
+ORDER BY ts_rank(e.tsv, q.q) DESC, e.id
+LIMIT %(n)s
+"""
+
+
+def search_expressions(conn: psycopg.Connection, context: str, kind: str, limit: int = 3) -> list[StoredExpression]:
+    """Validator-verified expressions of `kind` matching the context; an unrelated verified one is not returned."""
+    rows = conn.execute(_EXPRESSIONS_SQL, {"t": keywords(context), "k": kind, "n": limit}).fetchall()
+    return [
+        StoredExpression(
+            expression=ExpressionDraft(text=text, meaning=meaning, interpretation=interp, usage_context=usage),
+            source=Source(document_title=title, page=page, verification_status=status),
+        )
+        for text, meaning, interp, usage, title, page, status in rows
+    ]
+
+
 def find_expressions(context: str, kind: str, limit: int = 3) -> list[StoredExpression]:
-    """Return only expressions stored with verification_status == "verified"."""
-    # shortcut: knowledge.cultural_expressions has no validated rows yet; replace with a DB query once it does.
-    return []
+    """Return only expressions stored with verification_status == "verified" (set by app.validate)."""
+    url = get_settings().knowledge_database_url.get_secret_value()
+    if not url:
+        return []
+    try:
+        with psycopg.connect(url, connect_timeout=5) as conn:
+            return search_expressions(conn, context, kind, limit)
+    except psycopg.OperationalError as exc:
+        log.warning("Knowledge DB unavailable: %s", type(exc).__name__)
+        raise gemini.AIUnavailable("Knowledge base is unavailable") from exc
 
 
 def unique_sources(sources: list[Source]) -> list[Source]:
