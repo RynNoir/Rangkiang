@@ -16,7 +16,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
         queryCache: new QueryCache({ onError: handleUnauthorized }),
         mutationCache: new MutationCache({ onError: handleUnauthorized }),
         defaultOptions: {
+          // "always": tanpa ini permintaan ditahan diam-diam saat perangkat offline, dan pengguna menunggu tanpa pesan.
+          mutations: { networkMode: "always" },
           queries: {
+            networkMode: "always",
             staleTime: 30_000,
             // Hanya gangguan koneksi yang layak dicoba ulang otomatis.
             retry: (count, error) => error instanceof ApiError && error.code === "NETWORK_ERROR" && count < 2,
