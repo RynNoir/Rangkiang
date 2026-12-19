@@ -4,7 +4,7 @@ import { promisify } from "node:util";
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { HttpError } from "./http";
 
@@ -72,7 +72,7 @@ export const currentUser = cache(async (): Promise<SessionUser | null> => {
     .select({ id: schema.users.id, username: schema.users.username, displayName: schema.users.displayName, role: schema.users.role })
     .from(schema.sessions)
     .innerJoin(schema.users, eq(schema.users.id, schema.sessions.userId))
-    .where(and(eq(schema.sessions.id, hashToken(token)), gt(schema.sessions.expiresAt, new Date())))
+    .where(and(eq(schema.sessions.id, hashToken(token)), gt(schema.sessions.expiresAt, sql`now()`)))
     .limit(1);
   return row ?? null;
 });
