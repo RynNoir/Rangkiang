@@ -36,5 +36,5 @@ export const listHistory = (page = 1, type?: s.GenerationType) =>
 export const getHistory = (id: number) => request(`/history/${id}`, s.historyDetailSchema);
 
 export { ApiError } from "./client";
-export { clearToken, getToken, setToken } from "./token";
+export { clearToken, getToken, setToken, subscribeToken } from "./token";
 export type * from "./schemas";

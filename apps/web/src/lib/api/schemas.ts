@@ -1,4 +1,4 @@
-/** Bentuk data mengikuti packages/api-contracts/openapi.yaml v0.2.0-draft. */
+/** Bentuk data mengikuti packages/api-contracts/openapi.yaml v0.3.0-draft. */
 import { z } from "zod";
 
 // ---------- Auth ----------
@@ -17,14 +17,17 @@ export const authTokenSchema = z.object({
 });
 
 export const loginInputSchema = z.object({
-  email: z.email(),
-  password: z.string().min(1),
+  email: z.email("Masukkan alamat email yang benar."),
+  password: z.string().min(1, "Masukkan kata sandi."),
 });
 
 export const registerInputSchema = z.object({
-  name: z.string().trim().min(1).max(255),
-  email: z.email().max(255),
-  password: z.string().min(8).max(72),
+  name: z.string().trim().min(1, "Masukkan nama Anda.").max(255, "Nama maksimal 255 karakter."),
+  email: z.email("Masukkan alamat email yang benar.").max(255, "Email maksimal 255 karakter."),
+  password: z
+    .string()
+    .min(8, "Kata sandi minimal 8 karakter.")
+    .max(72, "Kata sandi maksimal 72 karakter."),
 });
 
 // ---------- Sumber ----------
@@ -194,8 +197,8 @@ export const expressionResultSchema = z.object({
       interpretation: z.string(),
       usage_context: z.string(),
       source: sourceSchema.nullable(),
-      verification_status: z.enum(["verified", "ai_generated"]),
-      /** Terisi untuk teks buatan AI. Wajib ditampilkan. */
+      verification_status: z.enum(["verified", "unverified", "ai_generated"]),
+      /** Terisi untuk `unverified` dan `ai_generated`. Wajib ditampilkan. */
       label: z.string().nullable(),
     }),
   ),
@@ -208,7 +211,7 @@ export const expressionResultSchema = z.object({
     })
     .nullable(),
   sources: z.array(sourceSchema),
-  verification_status: z.enum(["verified", "ai_generated", "not_found"]),
+  verification_status: z.enum(["verified", "unverified", "ai_generated", "not_found"]),
   /** Wajib ditampilkan bila terisi. */
   notice: z.string().nullable(),
 });

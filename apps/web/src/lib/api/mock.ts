@@ -5,6 +5,8 @@
  * Cara memicu kondisi gagal:
  * - anggaran acara di bawah Rp10.000 per siswa + Rp250.000 → validation.passed = false
  * - pertanyaan yang memuat "tidak ada" → confidence_label = not_found
+ * - masuk dengan kata sandi "salah" → INVALID_CREDENTIALS
+ * - daftar dengan email terpakai@example.com → VALIDATION_ERROR pada email
  * - teks yang memuat "error 503" → AI service tidak tersedia
  */
 import type { EventDetail, EventInput, EventPlan, ExpressionInput, HistoryDetail, Source } from "./schemas";
@@ -39,8 +41,13 @@ export async function mockFetch(path: string, init: RequestInit): Promise<Respon
 
   switch (route) {
     case "POST /auth/login":
+      if (body.password === "salah") return fail(401, "INVALID_CREDENTIALS", "Email atau kata sandi salah.");
       return ok({ user: { ...USER, email: body.email }, token: "mock-token", token_type: "Bearer" });
     case "POST /auth/register":
+      if (body.email === "terpakai@example.com") {
+        const message = "Email sudah digunakan.";
+        return fail(422, "VALIDATION_ERROR", message, { email: [message] });
+      }
       return ok({ user: { ...USER, name: body.name, email: body.email }, token: "mock-token", token_type: "Bearer" }, 201);
     case "POST /auth/logout":
       return ok(null);
@@ -73,8 +80,8 @@ function ok(data: unknown, status = 200): Response {
   return Response.json({ success: true, data }, { status });
 }
 
-function fail(status: number, code: string, message: string): Response {
-  return Response.json({ success: false, error: { code, message, details: {} } }, { status });
+function fail(status: number, code: string, message: string, details = {}): Response {
+  return Response.json({ success: false, error: { code, message, details } }, { status });
 }
 
 function page(rows: unknown[], url: URL): Response {
