@@ -105,6 +105,20 @@ def ingest_source(
     return f"ingested:{len(chunks)}"
 
 
+def run_with_retries(conn: psycopg.Connection, label: str, step: Callable[[], str]) -> None:
+    """Run one unit of work in its own transaction; on AI errors (free-tier rate limits) wait and retry."""
+    for attempt in range(1, _ATTEMPTS + 1):
+        try:
+            with conn.transaction():  # a failure keeps the units already done
+                print(f"{label}: {step()}", flush=True)
+            return
+        except gemini.AIUnavailable:
+            if attempt == _ATTEMPTS:
+                raise
+            print(f"{label}: AI unavailable, retrying in {_RETRY_SECONDS}s", flush=True)
+            time.sleep(_RETRY_SECONDS)
+
+
 def main() -> int:
     url = get_settings().knowledge_database_url.get_secret_value()
     if not url:
@@ -113,17 +127,7 @@ def main() -> int:
     with psycopg.connect(url, autocommit=True) as conn:
         for path in sorted(p for p in SOURCES_DIR.glob("*.md") if p.name != "README.md"):
             meta, body = parse_source(path)
-            for attempt in range(1, _ATTEMPTS + 1):
-                try:
-                    with conn.transaction():  # one source per transaction: a failure keeps the others
-                        print(f"{meta['id']}: {ingest_source(conn, meta, body)}", flush=True)
-                    break
-                except gemini.AIUnavailable:
-                    if attempt == _ATTEMPTS:
-                        raise
-                    # Free tier allows ~100 embedded texts per minute; wait for the window to reset.
-                    print(f"{meta['id']}: AI unavailable, retrying in {_RETRY_SECONDS}s", flush=True)
-                    time.sleep(_RETRY_SECONDS)
+            run_with_retries(conn, meta["id"], lambda: ingest_source(conn, meta, body))
     return 0
 
 

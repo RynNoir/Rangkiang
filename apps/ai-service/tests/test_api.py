@@ -5,7 +5,7 @@ from app import gemini, retrieval
 from app.config import get_settings
 from app.expressions import CREATIVE_LABEL
 from app.main import app
-from app.schemas import EventPlanDraft, PetatahDraft, QueryDraft, Source
+from app.schemas import EventPlanDraft, PasambahanLLMDraft, PetatahDraft, QueryDraft, Source
 from tests.test_constraints import draft
 
 client = TestClient(app)
@@ -132,7 +132,7 @@ def test_verified_expression_without_data_is_not_found(monkeypatch):
 
 
 def test_creative_expression_is_labelled_and_unsourced(monkeypatch):
-    item = {"text": "t", "meaning": "m", "interpretation": "i", "usage_context": "u"}
+    item = {"text": "t", "meaning": "m", "interpretation": "i", "usage_context": "u", "reference": None}
     fake_llm(monkeypatch, PetatahDraft(expressions=[item]))
     body = {"type": "petatah_petitih", "context": "kebersamaan", "mode": "creative"}
     data = client.post("/internal/v1/expressions/generate", json=body, headers=AUTH).json()["data"]
@@ -149,3 +149,34 @@ def test_unknown_field_rejected():
 def test_event_draft_schema_is_valid_json_schema():
     # Sent to Gemini as response_json_schema; must stay serialisable.
     assert EventPlanDraft.model_json_schema()["type"] == "object"
+
+
+NASKAH = Source(document_title="Sambah Kato Manunggu (naskah pasambahan)", page=None, verification_status="unverified")
+REF_TEXT = "Tangkato Mato nyalang talingo nyariang, Ujan nan bapuhun paneh nan barasa karajo nan bapangka"
+
+
+def test_creative_expression_found_in_reference_is_sourced_not_ai(monkeypatch):
+    monkeypatch.setattr(retrieval, "retrieve", lambda q, limit=8: [retrieval.Chunk(source=NASKAH, text=REF_TEXT)])
+    items = [
+        {"text": "Mato nyalang, talingo nyariang", "meaning": "m", "interpretation": "i", "usage_context": "u", "reference": 1},
+        # claims the reference but the text is not in it -> must be treated as AI-generated
+        {"text": "Bumi dipijak langik dijunjuang", "meaning": "m", "interpretation": "i", "usage_context": "u", "reference": 1},
+    ]
+    fake_llm(monkeypatch, PetatahDraft(expressions=items))
+    body = {"type": "petatah_petitih", "context": "penyambutan tamu", "mode": "creative"}
+    data = client.post("/internal/v1/expressions/generate", json=body, headers=AUTH).json()["data"]
+    sourced, invented = data["expressions"]
+    assert sourced["verification_status"] == "unverified" and sourced["source"]["document_title"] == NASKAH.document_title
+    assert invented["verification_status"] == "ai_generated" and invented["source"] is None
+    assert data["verification_status"] == "ai_generated"
+    assert data["sources"] == [NASKAH.model_dump()]
+
+
+def test_pasambahan_draft_cites_only_used_references(monkeypatch):
+    monkeypatch.setattr(retrieval, "retrieve", lambda q, limit=8: [retrieval.Chunk(source=NASKAH, text=REF_TEXT)])
+    fake_llm(monkeypatch, PasambahanLLMDraft(opening="o", main_script="m", closing="c", explanation="e", used_sources=[1, 7]))
+    body = {"type": "pasambahan", "context": "pembukaan acara", "mode": "creative"}
+    data = client.post("/internal/v1/expressions/generate", json=body, headers=AUTH).json()["data"]
+    assert data["verification_status"] == "ai_generated"
+    assert data["sources"] == [NASKAH.model_dump()]
+    assert "used_sources" not in data["pasambahan_draft"]

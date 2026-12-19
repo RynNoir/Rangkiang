@@ -196,8 +196,12 @@ class ExpressionDraft(BaseModel):
     usage_context: str
 
 
+class PetatahItemDraft(ExpressionDraft):
+    reference: int | None  # number of the reference it was copied from verbatim; null = newly composed
+
+
 class PetatahDraft(BaseModel):
-    expressions: list[ExpressionDraft]
+    expressions: list[PetatahItemDraft]
 
 
 class PasambahanDraft(BaseModel):
@@ -207,9 +211,15 @@ class PasambahanDraft(BaseModel):
     explanation: str
 
 
+class PasambahanLLMDraft(PasambahanDraft):
+    used_sources: list[int]
+
+
 class Expression(ExpressionDraft):
     source: Source | None
-    verification_status: Literal["verified", "ai_generated"]
+    # verified: signed off by a validator; unverified: found verbatim in a source, not yet validated;
+    # ai_generated: newly composed by AI, never a traditional expression.
+    verification_status: Literal["verified", "unverified", "ai_generated"]
     label: str | None
 
 
@@ -217,5 +227,5 @@ class ExpressionData(BaseModel):
     expressions: list[Expression]
     pasambahan_draft: PasambahanDraft | None
     sources: list[Source]
-    verification_status: Literal["verified", "ai_generated", "not_found"]
+    verification_status: Literal["verified", "unverified", "ai_generated", "not_found"]
     notice: str | None

@@ -24,12 +24,18 @@ Journal texts carry page markers: `[[page: N]]` = the journal's printed page, `[
 | `jpipsi-2022-enkulturasi-petatah-petitih.md` | Petatah-petitih & pendidikan karakter | CC BY-NC 4.0 | yes |
 | `ethno-2021-pergeseran-nilai-makan-bajamba.md` | Makan Bajamba (Agam) | CC BY-SA | yes |
 | `dimensi-2025-fotografi-makan-bajamba.md` | Makan Bajamba (representasi visual) | CC BY 4.0 | yes |
+| `naskah-sambah-kato-manunggu.md` | Naskah pasambahan (Amai Bapak / Nan Pangka) | Team-provided, origin not recorded | yes |
+| `naskah-baiyo-sambah-katurun.md` | Naskah pasambahan baiyo | Team-provided, origin not recorded | yes |
+| `naskah-sambah-kato-katurun.md` | Naskah pasambahan (Sialek / Nan Pangka) | Team-provided, origin not recorded | yes |
 | `hakimy-2004-pegangan-penghulu-alua-pasambahan.md` | Alua Pasambahan, pidato adat | Public domain per Wikimedia Commons | no (scanned, needs OCR) |
 
 ## Known caveats
 - Wikipedia "Makan bajamba" claims the tradition dates from the 7th century; academic sources do not confirm this. Treat as unverified.
 - Makan Bajamba Nagari Jawi-Jawi was reported as a 2021 national Intangible Cultural Heritage (WBTb) in news and journal articles; the official Kemendikbud entry was not retrieved, so it is not stored as a source.
 - `jpipsi` is NC-licensed: fine for a non-commercial hackathon demo, drop it if the product becomes commercial.
+
+- The three `naskah-*` scripts were supplied by the team as PDFs (2026-12-19). Record the author/narasumber and their consent
+  before the repository is made public, and have a validator review them before any expression is marked verified.
 
 ## Not imported (no licence statement found in the PDF)
 Komunikan (Tazkia) 347, JIGE 4904, Psikosospen 3742, Jurnal Puitika (Unand) 866, Al-Munir (UIN IB) 494, Wisdom (UGM) 17240.
