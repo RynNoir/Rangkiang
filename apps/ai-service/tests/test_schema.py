@@ -84,7 +84,7 @@ def test_ai_generated_expression_can_never_be_verified(cur):
 
 
 def test_relationship_requires_source_and_valid_confidence(cur):
-    a, b = entity(cur, "Makan Bajamba"), entity(cur, "Kebersamaan")
+    a, b = entity(cur, "Zq Uji Satu"), entity(cur, "Zq Uji Dua")
     sql = """INSERT INTO knowledge.cultural_relationships
              (source_entity_id, target_entity_id, relation_type, source_id, confidence, extracted_by)
              VALUES (%s, %s, %s, %s, %s, 'ai')"""
@@ -98,7 +98,7 @@ def test_relationship_requires_source_and_valid_confidence(cur):
 
 
 def test_source_reference_targets_exactly_one_item(cur):
-    a = entity(cur, "Tari Pasambahan")
+    a = entity(cur, "Zq Uji Tiga")
     cur.execute(
         """INSERT INTO knowledge.cultural_expressions (expression_type, text, origin)
            VALUES ('pasambahan', 'teks', 'traditional') RETURNING id"""

@@ -89,12 +89,13 @@ def conn():
 def fake_generate(prompt, schema):
     return ExtractionDraft.model_validate(
         {
-            "entities": [{**e, "name": e["name"] + " Qx"} for e in ENTITIES],
+            # Unique names so real graph data in the dev DB never matches these tests.
+            "entities": [{**e, "name": n} for e, n in zip(ENTITIES, ["Zqtradisi", "Zqnilai", "Zqacara"])],
             "relations": [
-                rel(source="Makan Bajamba Qx", target="Kebersamaan Qx"),
-                rel(source="Makan Bajamba Qx", target="Upacara adat Qx", relation_type="APPLIED_IN", confidence=0.7,
+                rel(source="Zqtradisi", target="Zqnilai"),
+                rel(source="Zqtradisi", target="Zqacara", relation_type="APPLIED_IN", confidence=0.7,
                     quote="dilakukan pada upacara adat"),
-                rel(source="Makan Bajamba Qx", target="Kebersamaan Qx", relation_type="RELATED_TO", quote="tidak ada di teks ini"),
+                rel(source="Zqtradisi", target="Zqnilai", relation_type="RELATED_TO", quote="tidak ada di teks ini"),
             ],
         }
     )
@@ -118,9 +119,9 @@ def test_extraction_stores_only_valid_relations_unverified_with_provenance(conn)
 @db
 def test_graph_facts_traverse_from_entity_named_in_question(conn):
     extract_document(conn, "test-graph-doc", fake_generate)
-    facts = graph_facts(conn, "Apa nilai dari makan bajamba qx?")
+    facts = graph_facts(conn, "Apa saja relasi zqtradisi?")
     assert [(f.relation_type, f.target) for f in facts] == [
-        ("HAS_CULTURAL_VALUE", "Kebersamaan Qx"),  # strongest first
-        ("APPLIED_IN", "Upacara adat Qx"),
+        ("HAS_CULTURAL_VALUE", "Zqnilai"),  # strongest first
+        ("APPLIED_IN", "Zqacara"),
     ]
     assert facts[0].document_title == "Dokumen Graf Uji" and facts[0].page == 12
