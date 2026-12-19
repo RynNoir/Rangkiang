@@ -14,7 +14,7 @@ php artisan key:generate
 php artisan migrate
 php artisan serve
 ```
-API tersedia di `http://localhost:8000/api/v1`, health check di `/up`.
+API tersedia di `http://localhost:8000/api/v1`, health check di `/up`. Untuk memasang schema `knowledge` milik AI service di database yang sama, lihat [`docs/DATABASE.md`](../../docs/DATABASE.md).
 
 ## Data demo
 ```bash
