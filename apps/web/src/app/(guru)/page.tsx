@@ -2,7 +2,9 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { count, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { requirePageUser } from "@/lib/auth";
 import { RangkiangMark } from "@/components/brand";
 import { Stagger, StaggerItem } from "@/components/motion";
 import { Shell } from "@/components/shell";
@@ -62,10 +64,17 @@ export default function Home() {
 
 async function Summary() {
   await connection();
-  const [classes, students, attempts] = await Promise.all([
-    db.$count(schema.classes),
-    db.$count(schema.students),
-    db.$count(schema.practiceAttempts),
+  const user = await requirePageUser("guru");
+  const mine = eq(schema.classes.teacherId, user.id);
+  const [classes, [{ students }], [{ attempts }]] = await Promise.all([
+    db.$count(schema.classes, mine),
+    db.select({ students: count() }).from(schema.students).innerJoin(schema.classes, eq(schema.classes.id, schema.students.classId)).where(mine),
+    db
+      .select({ attempts: count() })
+      .from(schema.practiceAttempts)
+      .innerJoin(schema.students, eq(schema.students.id, schema.practiceAttempts.studentId))
+      .innerJoin(schema.classes, eq(schema.classes.id, schema.students.classId))
+      .where(mine),
   ]);
   return (
     <div className="mt-4 grid grid-cols-3 gap-3">

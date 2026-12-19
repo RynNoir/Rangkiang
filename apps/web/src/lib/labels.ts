@@ -12,3 +12,6 @@ export type ClassLevel = (typeof CLASS_LEVELS)[number]["id"];
 export function classLevelLabel(id: string): string {
   return CLASS_LEVELS.find((l) => l.id === id)?.label ?? id;
 }
+
+/** Warna kartu per jenis acara (DESIGN.md: kartu kategori). */
+export const EVENT_TONE: Record<string, string> = { "makan-bajamba": "bg-warning-soft", "batagak-panghulu": "bg-lavender", babako: "bg-leaf-soft" };

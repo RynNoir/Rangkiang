@@ -16,7 +16,7 @@ export function Shell({
 }) {
   return (
     <div className="min-h-dvh">
-      <header className={`sticky top-0 z-10 border-b bg-background/95 ${!back && !title ? "md:in-data-[nav=guru]:hidden" : ""}`}>
+      <header className={`sticky top-0 z-10 border-b bg-background/95 ${!back && !title ? "in-data-[nav]:hidden" : ""}`}>
         <div className={`mx-auto flex h-14 items-center gap-3 px-5 ${wide ? "max-w-3xl" : "max-w-md md:max-w-2xl"}`}>
           {back ? (
             <Link href={back.href} className="-ml-2 flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[15px] font-medium hover:bg-muted">
@@ -24,7 +24,7 @@ export function Shell({
               {back.label}
             </Link>
           ) : (
-            <Link href="/" className="flex items-center gap-2 font-semibold md:in-data-[nav=guru]:hidden">
+            <Link href="/" className="flex items-center gap-2 font-semibold">
               <RangkiangMark className="h-8 w-6" />
               Rangkiang
             </Link>

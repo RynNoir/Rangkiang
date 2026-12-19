@@ -49,7 +49,7 @@ export function ClassDashboard({
   const [copied, setCopied] = useState(false);
   // Origin hanya ada di browser; di server tautan tampil relatif.
   const origin = useSyncExternalStore(noop, () => window.location.origin, () => "");
-  const link = `${origin}/k/${code}`;
+  const link = `${origin}/siswa?kode=${code}`;
 
   async function pick(id: string) {
     if (!selected) return setSelected(id);
