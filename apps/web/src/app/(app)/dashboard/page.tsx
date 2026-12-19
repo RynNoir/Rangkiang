@@ -1,4 +1,4 @@
-import { ChevronRight, Settings } from "lucide-react";
+import { ChevronRight, History, Settings } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JambaIllustration } from "@/components/jamba-illustration";
@@ -7,6 +7,11 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Beranda" };
+
+const MOBILE_LINKS = [
+  { href: "/history", label: "Riwayat", icon: History },
+  { href: "/settings", label: "Akun dan pengaturan", icon: Settings },
+];
 
 export default function DashboardPage() {
   return (
@@ -20,12 +25,18 @@ export default function DashboardPage() {
         <Link href="/assistant/event-planner" className={cn(buttonVariants(), "w-full md:w-auto")}>
           Buat rencana acara
         </Link>
-        {/* Menu bawah di ponsel tidak memuat Pengaturan. */}
-        <Link href="/settings" className="flex min-h-14 items-center gap-3 border-y font-medium md:hidden">
-          <Settings aria-hidden="true" className="size-5.5" />
-          <span className="flex-1">Akun dan pengaturan</span>
-          <ChevronRight aria-hidden="true" className="size-4.5 text-muted-foreground" />
-        </Link>
+        {/* Menu bawah di ponsel tidak memuat kedua halaman ini. */}
+        <ul className="divide-y border-y md:hidden">
+          {MOBILE_LINKS.map(({ href, label, icon: Icon }) => (
+            <li key={href}>
+              <Link href={href} className="flex min-h-14 items-center gap-3 font-medium">
+                <Icon aria-hidden="true" className="size-5.5" />
+                <span className="flex-1">{label}</span>
+                <ChevronRight aria-hidden="true" className="size-4.5 text-muted-foreground" />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
       <JambaIllustration className="hidden w-80 shrink-0 lg:block" />
     </div>

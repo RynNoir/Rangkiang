@@ -21,6 +21,7 @@ const SOURCE: Source = {
 
 let history: HistoryDetail[] = [];
 let events: EventDetail[] = [];
+seed();
 
 export function resetMock(): void {
   history = [];
@@ -74,6 +75,22 @@ export async function mockFetch(path: string, init: RequestInit): Promise<Respon
   const detail = /^GET \/(events|history)\/(\d+)$/.exec(route);
   const found = detail && (detail[1] === "events" ? events : history).find((entry) => entry.id === Number(detail[2]));
   return found ? ok(found) : fail(404, "NOT_FOUND", "Data tidak ditemukan.");
+}
+
+/** Isi awal Riwayat: ketiga jenis hasil dan lebih dari satu halaman. */
+function seed(): void {
+  for (let number = 1; number <= 14; number++) {
+    const question = `[Contoh] Pertanyaan ${number}`;
+    remember("assistant_query", { question }, answer(question));
+  }
+  const missing = "[Contoh] Pertanyaan yang tidak ada di sumber";
+  remember("assistant_query", { question: missing }, answer(missing));
+  for (const input of [
+    { type: "pasambahan", context: "[Contoh] Pembukaan acara kelas" },
+    { type: "petatah_petitih", mode: "creative", context: "[Contoh] Kebersamaan" },
+  ] satisfies ExpressionInput[]) {
+    remember("expression", input, expression(input));
+  }
 }
 
 function ok(data: unknown, status = 200): Response {

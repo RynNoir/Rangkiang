@@ -5,6 +5,13 @@ import { cn } from "@/lib/utils";
 
 export type Tab = { label: string; content: React.ReactNode };
 
+export function tabClass(active: boolean): string {
+  return cn(
+    "-mb-px min-h-12 cursor-pointer border-b-[3px] border-transparent text-[15px] md:text-base",
+    active ? "border-primary font-semibold" : "text-muted-foreground hover:text-foreground",
+  );
+}
+
 /** Tab dengan navigasi panah kiri/kanan, Home, dan End. */
 export function Tabs({ label, tabs }: { label: string; tabs: Tab[] }) {
   const id = useId();
@@ -38,10 +45,7 @@ export function Tabs({ label, tabs }: { label: string; tabs: Tab[] }) {
             aria-selected={index === active}
             tabIndex={index === active ? 0 : -1}
             onClick={() => setActive(index)}
-            className={cn(
-              "-mb-px min-h-12 cursor-pointer border-b-[3px] border-transparent text-[15px] md:text-base",
-              index === active ? "border-primary font-semibold" : "text-muted-foreground hover:text-foreground",
-            )}
+            className={tabClass(index === active)}
           >
             {tab.label}
           </button>

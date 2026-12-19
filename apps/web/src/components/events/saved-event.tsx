@@ -2,22 +2,21 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { PageHeading } from "@/components/layout/page-heading";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { FormError } from "@/components/ui/form-error";
+import { buttonVariants } from "@/components/ui/button";
+import { LoadError } from "@/components/ui/load-error";
+import { DetailSkeleton } from "@/components/ui/skeleton";
 import { ApiError, getEvent, type EventDetail } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { queryKeys } from "@/lib/query-keys";
+import { useIdParam } from "@/lib/use-id-param";
 import { PlanResult } from "./plan-result";
 
-export const eventQueryKey = (id: number) => ["event", id] as const;
-
 export function SavedEvent() {
-  const { id } = useParams<{ id: string }>();
-  const valid = /^\d+$/.test(id);
-  const event = useQuery({ queryKey: eventQueryKey(Number(id)), queryFn: () => getEvent(Number(id)), enabled: valid });
+  const id = useIdParam();
+  const event = useQuery({ queryKey: queryKeys.event(id), queryFn: () => getEvent(id!), enabled: id !== null });
 
-  if (!valid || (event.error instanceof ApiError && event.error.code === "NOT_FOUND")) {
+  if (id === null || (event.error instanceof ApiError && event.error.code === "NOT_FOUND")) {
     return (
       <>
         <PageHeading>Acara tidak ditemukan</PageHeading>
@@ -43,14 +42,11 @@ export function SavedEvent() {
     return (
       <>
         <PageHeading>Rencana acara</PageHeading>
-        <FormError message={event.error.message} />
-        <Button variant="outline" onClick={() => event.refetch()} className="self-start">
-          Coba lagi
-        </Button>
+        <LoadError message={event.error.message} onRetry={() => event.refetch()} />
       </>
     );
   }
-  return <SavedEventSkeleton />;
+  return <DetailSkeleton />;
 }
 
 /** Contoh: SDN 1, SD kelas V, 15 Januari 2027, Aula sekolah */
@@ -70,22 +66,5 @@ function NewPlanLink() {
     <Link href="/assistant/event-planner" className={buttonVariants({ variant: "outline", className: "md:self-start" })}>
       Buat rencana baru
     </Link>
-  );
-}
-
-export function SavedEventSkeleton() {
-  return (
-    <div role="status" aria-label="Memuat acara" className="flex flex-col gap-7 pt-8 motion-safe:animate-pulse md:pt-0">
-      <div className="h-9 w-3/4 rounded-md bg-muted" />
-      <div className="h-5 w-full rounded-md bg-muted" />
-      <div className="grid grid-cols-3 gap-3 md:max-w-xl">
-        <div className="h-12 rounded-md bg-muted" />
-        <div className="h-12 rounded-md bg-muted" />
-        <div className="h-12 rounded-md bg-muted" />
-      </div>
-      {[0, 1, 2, 3].map((row) => (
-        <div key={row} className="h-14 rounded-md bg-muted" />
-      ))}
-    </div>
   );
 }
