@@ -9,8 +9,10 @@ NOT_FOUND = (
 )
 
 
-def answer_question(req: QueryRequest) -> QueryData:
-    chunks = retrieval.retrieve(req.question)
+def answer_question(req: QueryRequest, chunks: list[retrieval.Chunk] | None = None) -> QueryData:
+    """`chunks` lets the evaluator reuse one retrieval for both scoring and answering."""
+    if chunks is None:
+        chunks = retrieval.retrieve(req.question)
     if not chunks:
         # No evidence: do not let the LLM answer from its own memory.
         return QueryData(answer=NOT_FOUND, sources=[], related_entities=[], confidence_label="not_found")
