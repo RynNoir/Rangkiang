@@ -79,8 +79,10 @@ final class HttpAiService implements AiService
         return $this->post('/internal/v1/expressions/generate', $payload, self::SOURCE_RULES + [
             'expressions' => ['present', 'array'],
             'expressions.*' => ['array'],
+            'expressions.*.source' => ['nullable', 'array'],
+            'expressions.*.verification_status' => ['required', 'in:verified,unverified,ai_generated'],
             'pasambahan_draft' => ['nullable', 'array'],
-            'verification_status' => ['required', 'in:verified,ai_generated,not_found'],
+            'verification_status' => ['required', 'in:verified,unverified,ai_generated,not_found'],
         ]);
     }
 

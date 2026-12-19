@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Pasambahan AI API
-  version: 0.2.0-draft
+  version: 0.3.0-draft
   description: |
     **DRAF: perlu persetujuan FE, BE, dan AI sebelum dibekukan.** Acuan produk: `docs/PRD.md` bagian 8.
 
@@ -202,8 +202,10 @@ paths:
       operationId: generateExpression
       summary: Petatah-Petitih atau draf Pasambahan
       description: |
-        Untuk `mode: creative`, apa pun jawaban AI service, Laravel selalu menetapkan
-        `verification_status: ai_generated` beserta `label` dan `notice` yang wajib ditampilkan.
+        `mode: creative` tidak pernah menghasilkan `verified`. Tiap ungkapan berstatus `unverified`
+        (tercatat di `source`, belum divalidasi) atau `ai_generated` (buatan AI). Status keseluruhan
+        menjadi `ai_generated` bila ada satu saja teks buatan AI. `label` dan `notice` selalu terisi
+        dan wajib ditampilkan.
       requestBody: { $ref: '#/components/requestBodies/GenerateExpression' }
       responses:
         '200': { $ref: '#/components/responses/ExpressionResult' }
@@ -801,10 +803,15 @@ components:
           anyOf:
             - $ref: '#/components/schemas/Source'
             - type: 'null'
-        verification_status: { type: string, enum: [verified, ai_generated] }
+        verification_status:
+          type: string
+          enum: [verified, unverified, ai_generated]
+          description: |
+            `verified`: sudah diperiksa validator. `unverified`: tercatat di `source`, belum divalidasi.
+            `ai_generated`: buatan AI, bukan ungkapan tradisional.
         label:
           type: [string, 'null']
-          description: Terisi untuk teks buatan AI. Wajib ditampilkan.
+          description: Terisi untuk `unverified` dan `ai_generated`. Wajib ditampilkan.
     PasambahanDraft:
       type: object
       required: [opening, main_script, closing, explanation]
@@ -830,7 +837,7 @@ components:
           items: { $ref: '#/components/schemas/Source' }
         verification_status:
           type: string
-          enum: [verified, ai_generated, not_found]
+          enum: [verified, unverified, ai_generated, not_found]
           description: '`not_found` berarti belum ada ungkapan tervalidasi. Tawarkan mode `creative`.'
         notice:
           type: [string, 'null']

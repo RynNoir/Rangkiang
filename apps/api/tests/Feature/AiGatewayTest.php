@@ -142,6 +142,59 @@ class AiGatewayTest extends TestCase
         Http::assertSent(fn (Request $r) => $r['mode'] === $sentMode);
     }
 
+    private const JOURNAL = ['document_title' => 'Jurnal', 'page' => null, 'verification_status' => 'unverified'];
+
+    /** @return array<string, array{list<array{string, bool}>, list<string>, string}> */
+    public static function creativeResults(): array
+    {
+        return [
+            'semua dari sumber' => [[['unverified', true], ['unverified', true]], ['unverified', 'unverified'], 'unverified'],
+            'campuran' => [[['unverified', true], ['ai_generated', false]], ['unverified', 'ai_generated'], 'ai_generated'],
+            'mengaku dari sumber tanpa sumber' => [[['unverified', false]], ['ai_generated'], 'ai_generated'],
+            'mengaku verified' => [[['verified', true]], ['ai_generated'], 'ai_generated'],
+        ];
+    }
+
+    /**
+     * @param  list<array{string, bool}>  $rows  status dari AI service dan apakah sumbernya ada
+     * @param  list<string>  $expected
+     */
+    #[DataProvider('creativeResults')]
+    public function test_creative_mode_keeps_sourced_expressions_apart_from_ai_text(array $rows, array $expected, string $overall): void
+    {
+        $this->fakeExpressions(array_map(fn (array $row) => [
+            'text' => 'x', 'source' => $row[1] ? self::JOURNAL : null, 'verification_status' => $row[0],
+            'label' => $row[0] === 'ai_generated' ? null : 'Ungkapan tercatat dalam sumber.',
+        ], $rows), $overall);
+
+        $data = $this->postJson('/api/v1/expressions/generate', ['type' => 'petatah_petitih', 'mode' => 'creative', 'context' => 'kebersamaan'])
+            ->assertOk()->assertJsonPath('data.verification_status', $overall)->json('data');
+
+        $this->assertSame($expected, array_column($data['expressions'], 'verification_status'));
+        $this->assertNotNull($data['notice']);
+
+        foreach ($data['expressions'] as $row) {
+            $this->assertSame($row['verification_status'] === 'ai_generated', str_starts_with($row['label'], 'AI-generated'));
+        }
+    }
+
+    public function test_expression_with_unknown_status_is_rejected(): void
+    {
+        $this->fakeExpressions([['text' => 'x', 'source' => null, 'verification_status' => 'asli', 'label' => null]], 'verified');
+
+        $this->postJson('/api/v1/expressions/generate', ['type' => 'petatah_petitih', 'mode' => 'verified', 'context' => 'kebersamaan'])
+            ->assertServiceUnavailable()->assertJsonPath('error.code', 'AI_SERVICE_INVALID_RESPONSE');
+    }
+
+    /** @param list<array<string, mixed>> $expressions */
+    private function fakeExpressions(array $expressions, string $status): void
+    {
+        Http::fake(['ai.test/*' => Http::response(['data' => [
+            'expressions' => $expressions, 'pasambahan_draft' => null, 'sources' => [],
+            'verification_status' => $status, 'notice' => null,
+        ]])]);
+    }
+
     public function test_petatah_petitih_requires_mode(): void
     {
         $this->postJson('/api/v1/expressions/generate', ['type' => 'petatah_petitih', 'context' => 'x'])
