@@ -35,7 +35,7 @@ export default async function ClassPage({ params }: PageProps<"/kelas/[id]">) {
 
   const data = await classReports(id);
   return (
-    <Shell back={{ href: "/kelas", label: "Daftar acara" }} title="Kesiapan" wide>
+    <Shell back={{ href: "/kelas", label: "Acara" }} title="Kesiapan" wide>
       <h1 className="text-[22px] leading-tight font-semibold">{cls.name}</h1>
       <p className="text-[15px] text-muted-foreground">{subtitle}</p>
       <ClassDashboard

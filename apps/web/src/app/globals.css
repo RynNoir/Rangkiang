@@ -1,24 +1,30 @@
 @import "tailwindcss";
 
-/* Palet PRD v3 §10.1: tenang, terinspirasi rangkiang dan ukiran. Nilai dan aturan: apps/web/DESIGN.md. */
+/* Palet referensi (19 Des 2026): putih hangat, pastel, satu aksen oranye. Nilai, kontras, dan aturan: apps/web/DESIGN.md. */
 :root {
   color-scheme: light;
-  --background: #fbf6ee; /* krem */
+  --background: #faf9f4;
   --card: #ffffff;
-  --foreground: #2b2118;
-  --muted: #f1e8db;
-  --muted-foreground: #66574a;
-  --primary: #a8492a; /* terakota; teks putih 5,6:1 */
+  --foreground: #1a1a1a;
+  --muted: #f2f0ea;
+  --muted-foreground: #6b6b6b;
+  --primary: #c9470e; /* oranye tua; teks putih 4,8:1 */
   --primary-foreground: #ffffff;
-  --leaf: #3f6b3a; /* hijau daun */
-  --leaf-soft: #e3ecdc;
-  --border: #e4d8c8;
-  --input: #8a7a6b;
-  --highlight: #f7e2bf;
+  --fab: #ea580c; /* isi FAB, ikon putih 3,6:1 */
+  --glow: #ff7f25; /* oranye referensi: dekorasi saja, jangan di belakang teks */
+  --ink: #141414;
+  --peach: #fce9dc;
+  --lavender: #ded1e8;
+  --sky: #d6ecf5;
+  --leaf: #3f6b3a;
+  --leaf-soft: #dbe8cd; /* mint */
+  --border: #eceae3;
+  --input: #8a8a8a;
+  --highlight: #fce9dc;
   --warning: #8a5a00;
-  --warning-soft: #fbedd0;
-  --destructive: #a3261f;
-  --destructive-soft: #f8e1de;
+  --warning-soft: #faf0cb; /* mentega */
+  --destructive: #b42318;
+  --destructive-soft: #fde7e4;
   --ring: #2f5d8a;
 }
 
@@ -31,6 +37,12 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-fab: var(--fab);
+  --color-glow: var(--glow);
+  --color-ink: var(--ink);
+  --color-peach: var(--peach);
+  --color-lavender: var(--lavender);
+  --color-sky: var(--sky);
   --color-leaf: var(--leaf);
   --color-leaf-soft: var(--leaf-soft);
   --color-border: var(--border);
@@ -42,8 +54,10 @@
   --color-destructive-soft: var(--destructive-soft);
   --color-ring: var(--ring);
   --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --shadow-soft: 0 6px 24px rgb(26 26 26 / 0.06);
+  --shadow-glow: 0 8px 20px rgb(255 127 37 / 0.45);
 }
 
 @layer base {

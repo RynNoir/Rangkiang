@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { ArrowLeftRight, Check, ChevronRight, Copy, Download, Sparkles } from "lucide-react";
 import { Estimate, LevelBadge } from "@/components/labels";
+import { StatTile } from "@/components/stat-tile";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
 import { api } from "@/lib/client-api";
@@ -81,6 +82,12 @@ export function ClassDashboard({
 
   return (
     <div className="mt-6 flex flex-col gap-6">
+      <div className="grid grid-cols-3 gap-3">
+        <StatTile value={reports.length} label="Siswa" tone="sky" />
+        <StatTile value={reports.filter((s) => s.level === "siap").length} label="Siap" tone="leaf" />
+        <StatTile value={reports.filter((s) => s.level === "hampir-siap").length} label="Hampir siap" tone="warning" />
+      </div>
+
       <section className="rounded-xl border bg-card p-5">
         <h2 className="text-sm font-medium text-muted-foreground">Kode kelas untuk siswa</h2>
         <p className="mt-1 font-mono text-4xl font-semibold tracking-[0.2em]">{code}</p>

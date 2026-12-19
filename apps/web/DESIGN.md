@@ -1,38 +1,110 @@
-# Rangkiang: Panduan Desain
+# Rangkiang: Pedoman Desain
 
-Arah desain mengikuti PRD v3 §10. Ditetapkan 19 Desember 2026 tanpa referensi visual tambahan, karena pengembang meminta pekerjaan diselesaikan. Ganti lewat skill `design-intake` bila ada referensi baru.
+Pedoman ini wajib dibaca sebelum mengubah UI di `apps/web`. Skill `design-intake` dan `frontend-design` memakai file ini sebagai brief. Bila sebuah layar butuh sesuatu yang belum tercakup, sepakati dulu dengan pengembang, lalu tambahkan ke file ini.
 
-## Prinsip
-- Mobile first, basis 360 × 640. Aksi utama di sepertiga bawah (`BottomAction`).
-- Maksimal 3 isian per layar; sisanya chip, stepper, kartu, atau tempel teks.
-- Target sentuh ≥ 44 px, teks isi ≥ 16 px, teks kato sambah 18–20 px.
-- Tanpa gradient berlebihan, glassmorphism, atau emoji.
-- Sumber dan label "Perlu dikonfirmasi" selalu terlihat. Skor selalu disertai "Perkiraan, belum menjadi alat ukur resmi".
+## Arah dan referensi
+- **Ditetapkan:** 19 Desember 2026 oleh pengembang. Menggantikan palet terakota PRD v3 §10.1.
+- **Referensi:** shot Dribbble "AI study buddy" (cdn.dribbble.com, userupload 47762861). Yang diambil hanya bahasa visualnya; konten, ilustrasi 3D, dan mereknya tidak.
+- **Rasa:** aplikasi belajar yang hangat dan ringan. Latar hampir putih, kartu pastel per kategori, satu warna aksen oranye, dan tombol berbentuk pil.
+- **Identitas Minang:** lewat logo `RangkiangMark` dan isi (kato sambah bersumber), bukan lewat ornamen. Nama atau makna motif tidak boleh ditulis sebagai fakta tanpa sumber.
 
-## Warna (`src/app/globals.css`)
-| Token | Hex | Dipakai untuk |
-|---|---|---|
-| `background` | `#FBF6EE` | Latar krem |
-| `card` | `#FFFFFF` | Kartu |
-| `foreground` | `#2B2118` | Teks utama |
-| `muted-foreground` | `#66574A` | Teks pendukung |
-| `primary` | `#A8492A` | Terakota: tombol utama, ikon aktif (teks putih 5,6:1) |
-| `leaf` / `leaf-soft` | `#3F6B3A` / `#E3ECDC` | Hijau daun: "Tepat", "Siap" |
-| `warning` / `warning-soft` | `#8A5A00` / `#FBEDD0` | "Hampir", "Perlu dikonfirmasi" |
-| `destructive` / `destructive-soft` | `#A3261F` / `#F8E1DE` | "Ulangi", kata terlewat, error |
-| `highlight` | `#F7E2BF` | Ungkapan adat, gelembung siswa |
-| `ring` | `#2F5D8A` | Fokus keyboard |
+## Warna
+Nilai diambil dari piksel referensi, lalu oranye digelapkan seperlunya agar lolos WCAG AA. Token ada di `src/app/globals.css`.
 
-Status selalu memakai ikon dan teks, tidak hanya warna.
+| Token | Hex | Pemakaian | Kontras |
+|---|---|---|---|
+| `background` | `#FAF9F4` | Latar halaman (putih hangat) | — |
+| `card` | `#FFFFFF` | Kartu, bilah nav, tombol ikon | — |
+| `foreground` | `#1A1A1A` | Teks utama | 16,5:1 |
+| `muted-foreground` | `#6B6B6B` | Teks pendukung, ikon nav tidak aktif | 5,1:1 |
+| `muted` | `#F2F0EA` | Skeleton, hover | — |
+| `border` | `#ECEAE3` | Garis kartu yang sangat halus | — |
+| `primary` | `#C9470E` | Tombol utama, tab aktif, kata aksen di judul | putih 4,8:1 |
+| `fab` | `#EA580C` | Isi FAB bulat (ikon saja, tanpa teks) | ikon putih 3,6:1 |
+| `glow` | `#FF7F25` | Oranye terang referensi: hanya untuk glow, bayangan, dan dekorasi. **Jangan dipakai di belakang teks.** | putih 2,5:1 |
+| `ink` | `#141414` | Tombol gelap sekunder (seperti tombol "Upgrade" di referensi) | putih 18:1 |
+| `peach` | `#FCE9DC` | Kartu hero, lintasan segmented control, ungkapan adat (`highlight`) | primary 4,4:1 (teks ≥ 18 px tebal) |
+| `lavender` | `#DED1E8` | Kartu kategori 1 (Batagak Panghulu) | teks `#5B3E8A` 5,8:1 |
+| `leaf-soft` (mint) | `#DBE8CD` | Status "Tepat" / "Siap", kartu kategori 2 | `leaf #3F6B3A` 4,9:1 |
+| `warning-soft` (mentega) | `#FAF0CB` | Status "Hampir" / "Perlu dikonfirmasi", kartu kategori 3 (Makan Bajamba) | `warning #8A5A00` 5,2:1 |
+| `sky` | `#D6ECF5` | Ubin angka netral (jumlah siswa) | teks `#1F5F7A` 5,8:1 |
+| `destructive` / `-soft` | `#B42318` / `#FDE7E4` | "Ulangi", kata terlewat, error | — |
+| `ring` | `#2F5D8A` | Fokus keyboard | — |
+
+Aturan warna:
+- Satu aksen saja: oranye. Hijau, kuning, dan merah hanya untuk status.
+- Pastel dipakai sebagai **isi** kartu atau ubin, bukan sebagai warna teks.
+- Status selalu memakai ikon dan teks, tidak hanya warna.
+- Gradasi hanya satu per layar, untuk banner ajakan (mentega `#FAF0CB` ke `glow` `#FF7F25`), dan teks di atasnya harus gelap.
+
+## Bentuk dan bayangan
+- **Radius:** kartu besar 20 px (`rounded-xl`), ubin dan tombol ikon kotak 14 px (`rounded-lg`), chip 8 px (`rounded-md`), tombol teks dan segmented control berbentuk pil (`rounded-full`).
+- **Bayangan:** lembut dan lebar, misalnya `0 6px 24px rgb(26 26 26 / 0.06)`. Garis kartu hampir tak terlihat.
+- **FAB:** bayangan oranye `0 8px 20px rgb(255 127 37 / 0.45)` dan cincin latar 5 px agar terlihat "melayang".
 
 ## Tipografi
-Poppins 400/500/600. Judul halaman 26 px, judul kartu 18 px, isi 16–17 px, teks naskah 18 px dengan jarak baris 2.
+Poppins 400/500/600.
+- Judul halaman 24–26 px semibold. Boleh memakai satu kata aksen berwarna `primary`, misalnya "Dasbor **Guru**".
+- Judul kartu 16–18 px medium. Isi 16 px. Teks pendukung 13–15 px.
+- Angka statistik 20 px semibold `tabular-nums`, dua digit (`07`).
+- Teks kato sambah 18 px dengan jarak baris 2.
 
 ## Komponen
-- `RangkiangMark`: siluet lumbung bergonjong. `fill` menggambar isi padi ("mengisi lumbung" di halaman pengetahuan).
-- `Shell` + `BottomAction`: kepala ringkas dengan tombol kembali, dan aksi utama di bawah.
-- `StatusBadge`, `LevelBadge`, `NeedsConfirm`, `SourceRef`, `Estimate`: label di `src/components/labels.tsx`.
-- `ScoreRing`: cincin skor 800 ms. `MissingHighlight`: menandai kata terlewat di teks naskah.
 
-## Animasi (Motion)
-Kartu beranda stagger 80 ms. Kartu pengetahuan muncul satu per satu (400 ms) sambil mengisi lumbung. Gelembung AI mengetik 600 ms. Kartu peran "dibagikan" dengan angka count-up. Chip nama berpindah dengan layout animation saat ditukar. Gelembung dialog masuk dari sisi pembicara. Hasil giliran naik dengan ikon spring. `MotionConfig reducedMotion="user"` dan CSS mematikan animasi bila pengguna memilih reduced motion.
+### Tombol
+| Varian | Rupa | Kapan |
+|---|---|---|
+| `primary` | Pil oranye `primary`, teks putih | Satu tindakan utama per layar |
+| `ink` | Pil hitam `ink`, teks putih, ikon panah ↗ di kanan | Ajakan sekunder yang menonjol di dalam banner |
+| `outline` | Pil putih, garis halus, bayangan tipis | Tindakan sekunder (salin, CSV, keluar) |
+| `ghost` | Tanpa latar | Tindakan tersier |
+| `icon` | Kotak putih 44 px `rounded-lg` dengan garis halus | Tombol kepala halaman (kembali, menu) |
+| Bulat aksen | Lingkaran oranye 44 px dengan ikon ↗ atau kirim | Di pojok kanan bawah kartu fitur |
+
+Target sentuh minimal 44 px untuk semua tombol.
+
+### Navigasi guru
+- **HP (< 768 px):** bilah bawah putih yang melayang, `rounded-2xl`, dengan bayangan lembut.
+  - Urutan: Beranda, Acara, FAB "Buat acara" bulat di tengah, Kesiapan, Siswa.
+  - Item aktif berwarna oranye dengan pil `primary/12` di belakang ikon.
+  - Berbeda dari referensi, label teks 12 px tetap ditampilkan karena guru perlu tahu arti setiap ikon.
+- **Desktop (≥ 768 px):** sidebar kiri selebar 256 px, berisi logo, tombol pil "Buat acara", menu yang sama, dan catatan "Akun guru demo".
+- `BottomAction` di HP duduk di atas bilah nav. Variabel CSS `--nav-b` dan `--nav-l` di `(guru)/layout.tsx` mengatur jaraknya.
+
+### Ubin angka (`StatTile`)
+Kartu putih berisi angka di kotak pastel (`sky`, `lavender`, `leaf-soft`, atau `warning-soft`) dan label 1–2 baris. Angka selalu hasil hitungan kode dari database, tidak pernah contoh atau angka palsu.
+
+### Kartu kategori
+Seluruh kartu berisi pastel per jenis acara:
+- Batagak Panghulu: `lavender`.
+- Makan Bajamba: `warning-soft`.
+
+Isi kartu dari atas ke bawah: chip nama acara (putih 60 %), judul, lalu meta abu-abu. Tombol ikon kecil putih di kanan bawah. Pengganti rating bintang di referensi adalah `LevelBadge` atau skor. Rating tidak boleh dibuat-buat.
+
+### Segmented control
+Lintasan `peach` berbentuk pil. Segmen aktif adalah pil `primary` dengan teks putih, dan perpindahannya dianimasikan dengan `layoutId`.
+
+### Kartu hero
+Latar `peach`, judul dengan kata aksen, dan `RangkiangMark` di kanan bawah sebagai pengganti maskot. Boleh berisi input dengan tombol kirim bulat oranye.
+
+### Baris daftar
+Kartu putih berisi ikon di lingkaran `muted`, judul dan subjudul, lalu chevron di kanan. Tinggi minimal 56 px.
+
+### Label wajib
+- `StatusBadge`, `LevelBadge`, `NeedsConfirm`, `SourceRef`, dan `Estimate` ada di `src/components/labels.tsx`.
+- Label sumber dan "Perlu dikonfirmasi" selalu terlihat.
+- Skor selalu disertai "Perkiraan, belum menjadi alat ukur resmi".
+
+## Gerak (Motion)
+- Kartu beranda muncul berurutan, 80 ms per kartu.
+- Pil nav aktif berpindah dengan `layoutId` dalam 250 ms. FAB mengecil ke 95 % saat ditekan.
+- Kartu pengetahuan muncul satu per satu (400 ms) sambil mengisi lumbung.
+- Chip nama berpindah dengan layout animation saat peran ditukar.
+- Ikon hasil giliran naik dengan efek spring.
+- `MotionConfig reducedMotion="user"` dan CSS mematikan animasi bila pengguna memilih reduced motion.
+
+## Jangan
+- Teks di atas oranye terang `#FF7F25`.
+- Glassmorphism, emoji, ilustrasi 3D atau maskot buatan AI, dan angka contoh.
+- Lebih dari satu gradasi per layar.
+- Mengandalkan warna saja untuk status.
