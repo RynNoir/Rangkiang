@@ -46,7 +46,7 @@ Untuk mode `creative` dan semua `pasambahan`, backend selalu menetapkan `verific
 
 ## AI service (Laravel ke FastAPI)
 - Path sesuai PRD §8.5, body sama dengan request frontend.
-- Header `Authorization: Bearer <AI_SERVICE_TOKEN>` **[baru]**.
+- Header `X-Service-Token: <AI_SERVICE_TOKEN>` **[baru]**.
 - Respons sukses: `{ "success": true, "data": { ... } }`.
 - Batas waktu bawaan 90 detik, termasuk auto-revision. Laravel tidak mengulang request.
 

@@ -42,7 +42,7 @@ class AiGatewayTest extends TestCase
             ->assertOk()->assertExactJson(['success' => true, 'data' => self::ANSWER]);
 
         Http::assertSent(fn (Request $r) => $r->url() === 'http://ai.test/internal/v1/query'
-            && $r->hasHeader('Authorization', 'Bearer token-uji')
+            && $r->hasHeader('X-Service-Token', 'token-uji')
             && $r->data() === ['question' => 'Apa filosofi Makan Bajamba?']);
         $this->getJson('/api/v1/history')->assertJsonPath('data.0.type', 'assistant_query')->assertJsonMissingPath('data.0.output');
     }

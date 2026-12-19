@@ -91,7 +91,7 @@ final class HttpAiService implements AiService
         try {
             // Tanpa retry: generate mahal, dan auto-revision sudah ditangani AI service.
             $response = Http::baseUrl($this->baseUrl)
-                ->withToken($this->token)
+                ->withHeader('X-Service-Token', $this->token)
                 ->acceptJson()
                 ->connectTimeout(5)
                 ->timeout($this->timeout)
