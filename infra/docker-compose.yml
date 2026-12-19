@@ -1,86 +1,23 @@
-# Database lokal untuk development. Satu instance, dua schema: app (BE) dan knowledge (AI).
-name: pasambahan
+# Database lokal untuk development Rangkiang (PRD §6.1). Skema dikelola Drizzle di apps/web.
+#   docker compose -f infra/docker-compose.yml up -d --wait
+name: rangkiang
 
 services:
   postgres:
-    image: pgvector/pgvector:pg17
+    image: postgres:17-alpine
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-pasambahan}
-      POSTGRES_USER: ${POSTGRES_USER:-pasambahan}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pasambahan}
+      POSTGRES_DB: ${POSTGRES_DB:-rangkiang}
+      POSTGRES_USER: ${POSTGRES_USER:-rangkiang}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rangkiang}
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       # Lewat TCP: server sementara saat inisialisasi hanya membuka socket, jadi belum dianggap sehat.
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 3s
-      retries: 10
-
-  # Menyalakan postgres, lalu memasang migrasi AI Engineer yang belum pernah dijalankan:
-  #   docker compose -f infra/docker-compose.yml run --rm knowledge-migrate
-  # Aman diulang dan tidak mengubah schema app. Tidak ikut `up`, karena `up --wait` menganggap
-  # container yang sudah selesai sebagai kegagalan.
-  knowledge-migrate:
-    profiles: [tools]
-    image: pgvector/pgvector:pg17
-    depends_on:
-      postgres:
-        condition: service_healthy
-    environment:
-      PGHOST: postgres
-      PGDATABASE: ${POSTGRES_DB:-pasambahan}
-      PGUSER: ${POSTGRES_USER:-pasambahan}
-      PGPASSWORD: ${POSTGRES_PASSWORD:-pasambahan}
-      PGOPTIONS: -c client_min_messages=warning
-    volumes:
-      - ../apps/ai-service/db/migrations:/migrations:ro
-    entrypoint: ["bash", "-euc"]
-    command:
-      - |
-        sql() { psql -qAt -v ON_ERROR_STOP=1 "$$@"; }
-        sql -c 'CREATE TABLE IF NOT EXISTS public.knowledge_migrations (filename text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())'
-        for file in /migrations/*.sql; do
-          name=$$(basename "$$file")
-          applied=$$(sql -c "SELECT 1 FROM public.knowledge_migrations WHERE filename = '$$name'")
-          if [ -z "$$applied" ]; then
-            sql --single-transaction -f "$$file" -c "INSERT INTO public.knowledge_migrations (filename) VALUES ('$$name')"
-            echo "Dipasang: $$name"
-          fi
-        done
-
-  # AI service di http://localhost:8001, tanpa memasang Python. Butuh apps/ai-service/.env dan schema knowledge:
-  #   docker compose -f infra/docker-compose.yml --profile ai up -d --build --wait
-  ai-service:
-    profiles: [ai]
-    build:
-      context: ../apps/ai-service
-      dockerfile_inline: |
-        FROM python:3.12-slim
-        WORKDIR /srv
-        # Dependensi dipasang lebih dulu agar perubahan kode tidak mengunduh ulang semuanya.
-        COPY pyproject.toml ./
-        RUN --mount=type=cache,target=/root/.cache/pip mkdir app && touch app/__init__.py && pip install --timeout 60 --retries 10 .
-        COPY app ./app
-        COPY data ./data
-        USER nobody
-        CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001"]
-    depends_on:
-      postgres:
-        condition: service_healthy
-    env_file: ../apps/ai-service/.env
-    environment:
-      # Di dalam Docker, database dihubungi lewat nama service, bukan 127.0.0.1 seperti di .env.
-      KNOWLEDGE_DATABASE_URL: postgresql://${POSTGRES_USER:-pasambahan}:${POSTGRES_PASSWORD:-pasambahan}@postgres:5432/${POSTGRES_DB:-pasambahan}
-    ports:
-      - "127.0.0.1:${AI_SERVICE_PORT:-8001}:8001"
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/internal/v1/health', timeout=3)"]
-      interval: 5s
-      timeout: 5s
       retries: 10
 
 volumes:

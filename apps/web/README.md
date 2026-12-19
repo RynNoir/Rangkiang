@@ -1,35 +1,18 @@
-# Pasambahan AI: Frontend
+# apps/web
 
-Next.js (App Router), TypeScript strict, Tailwind, dan pola shadcn/ui. Gaya tampilan: [`DESIGN.md`](DESIGN.md). Kontrak API: [`openapi.yaml`](../../packages/api-contracts/openapi.yaml).
+Aplikasi Rangkiang (Next.js full stack). Panduan setup ada di [README utama](../../README.md); aturan kerja di [CLAUDE.md](CLAUDE.md); desain di [DESIGN.md](DESIGN.md).
 
-## Menjalankan
-Butuh Node.js 24.
+## Alur
+- **Guru:** `/` pilih acara → `/acara/[slug]` pengetahuan → `/acara/[slug]/buat` → `/kelas/[id]` (jumlah siswa, usulan peran, tempel nama, lalu kode kelas, kesiapan, dan laporan) → `/kelas/[id]/siswa/[studentId]` laporan dan nilai guru.
+- **Siswa:** `/masuk` kode kelas → `/k/[code]` pilih nama → `/k/[code]/[studentId]` peran dan latihan.
 
-```bash
-npm install
-cp .env.example .env.local
-npm run dev
-```
+## Penilaian (MVP)
+Latihan hanya menilai **kesesuaian kalimat**: kalimat siswa dibandingkan dengan kalimat naskah setelah dinormalisasi (huruf kecil, tanpa tanda baca, varian ejaan disamakan).
+- **Status giliran:** "tepat" untuk skor ≥ 85, "hampir" untuk ≥ 60, selain itu "ulangi".
+- **Skor peran:** rata-rata skor terbaik per giliran. Giliran inti berbobot ×2.
+- **Tingkat:** "Siap" bila skor ≥ 80 dan semua giliran dicoba.
 
-Buka `http://localhost:3000`. Port ini harus dipakai karena backend hanya mengizinkan alamat itu.
+Kuis arti dan tahap latihan lain (PRD §7) ditunda.
 
-## Data contoh atau backend
-- `NEXT_PUBLIC_API_MOCK=true`: memakai [`src/lib/api/mock.ts`](src/lib/api/mock.ts). Cara memicu kondisi gagal tertulis di awal berkas itu.
-- `NEXT_PUBLIC_API_MOCK=false`: memanggil Laravel di `NEXT_PUBLIC_API_BASE_URL`.
-
-### Menyambungkan ke Laravel
-1. Nyalakan Laravel sesuai [`apps/api/README.md`](../api/README.md), termasuk `php artisan db:seed` untuk akun demo.
-2. Di `.env.local`, set `NEXT_PUBLIC_API_MOCK=false`, lalu jalankan ulang `npm run dev`.
-3. Buka `http://localhost:3000`, bukan `127.0.0.1`, karena alamat itu yang diizinkan CORS.
-
-Bila muncul "could not find driver", aktifkan `extension=pdo_pgsql` dan `extension=pgsql` di `php.ini`. Permintaan ke AI dibatasi 10 kali per menit untuk tiap akun.
-
-Halaman memanggil fungsi dari `@/lib/api`, tidak pernah `fetch` langsung. Setiap respons diperiksa dengan Zod.
-
-## Pemeriksaan
-```bash
-npm run lint
-npm run typecheck
-npm test
-npm run build
-```
+## Tanpa Gemini
+Bila `GEMINI_API_KEY` kosong, kartu makna memakai catatan bersumber dan evaluasi siswa memakai template kode. Aplikasi tetap berjalan penuh.

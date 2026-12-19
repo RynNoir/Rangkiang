@@ -1,0 +1,30 @@
+{
+  "_note": "Peta varian ejaan ke bentuk acuan untuk normalisasi skor (PRD §8.1). Kunci = bentuk acuan, nilai = varian. Tidak dipakai untuk mengubah teks yang ditampilkan.",
+  "datuak": [
+    "dt",
+    "datuk",
+    "dtk"
+  ],
+  "ambo": [
+    "hambo"
+  ],
+  "mufakat": [
+    "mupakat"
+  ],
+  "pangka": [
+    "pagka"
+  ],
+  "baliau": [
+    "beliau"
+  ],
+  "sakiro2": [
+    "sakiro-kiro",
+    "sa-kiro2"
+  ],
+  "iyo": [
+    "yo"
+  ],
+  "niniak": [
+    "ninik"
+  ]
+}

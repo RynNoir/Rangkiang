@@ -1,18 +1,13 @@
-# PASAMBAHAN AI — Claude Code Project Instructions
+# RANGKIANG — Claude Code Project Instructions
 
-You are working on Pasambahan AI, an AI-powered Minangkabau cultural education platform (hackathon MVP).
+You are working on Rangkiang: kato sambah practice and adat-event readiness for students (hackathon MVP, PRD v3.0).
+One full-stack developer, helped by Claude Code.
 
 ## Before implementing anything
-1. Read `docs/PRD.md`.
-2. Read `docs/ARCHITECTURE.md`, `docs/API-CONTRACT.md`, `docs/CONTRIBUTING.md` (if they exist).
-3. Inspect the existing repository structure.
-4. Ask which role you are assisting (FE / BE / AI) if it is not stated, and stay inside that directory:
-   - FE → `apps/web` (also read `apps/web/CLAUDE.md`)
-   - BE → `apps/api`
-   - AI → `apps/ai-service`
-5. Do not modify another engineer's owned directory.
-6. Do not invent undocumented API contracts. Changes to `packages/api-contracts/` need team agreement.
-7. Do not implement features outside the MVP without approval.
+1. Read `docs/PRD.md` (v3.0). Older versions live in `docs/archive/` and are not binding.
+2. Read `apps/web/CLAUDE.md` and `apps/web/DESIGN.md`.
+3. Inspect the existing structure; follow the build order in PRD §14.
+4. Do not implement features outside PRD §3 "Masuk" without approval.
 
 ## Git rules — ENGINEER-AUTHORED COMMITS (WAJIB)
 Claude may commit and push for the engineer, but GitHub must show only the engineer's account.
@@ -24,42 +19,40 @@ Claude must never appear as an author or co-author.
 - Stage files by explicit path; never `git add .` or `git add -A`. Check `git status` first so `.env` and secrets are never committed.
 - **Never run `git merge`, `git rebase`, `git tag`, `git push --force`, or `gh pr merge`.** Merging into `develop`/`main` stays with the engineers via reviewed PRs.
 - Do not change git config, remotes, credentials, or GitHub auth.
-- Commit messages follow the convention (e.g. `feat(ai): implement cultural graph retrieval`). After pushing, report the changed files and the commit hash.
+- Commit messages follow the convention (e.g. `feat(web): add role plan endpoint`). After pushing, report the changed files and the commit hash.
 - Work only on the engineer's current feature branch; never on `main`.
 
-## Project architecture
-- Frontend: Next.js App Router + TypeScript + Tailwind + shadcn/ui.
-- Backend: Laravel REST API + Sanctum.
-- AI Service: Python FastAPI + Gemini + pgvector.
-- Database: PostgreSQL, schema `app` (BE) and schema `knowledge` (AI).
-- AI architecture: Cultural Constraint-Aware GraphRAG.
-- Flow: Frontend → Laravel → FastAPI → PostgreSQL/Gemini. Frontend never calls Gemini or FastAPI directly.
+## Project architecture (PRD §6)
+- One app: `apps/web`, Next.js App Router + TypeScript strict. API = Route Handlers under `src/app/api`.
+- UI: Tailwind, shadcn/ui, Motion (framer-motion), lucide-react, Poppins. Mobile first (360 px).
+- Validation: Zod on every API input/output and on every Gemini output.
+- Database: PostgreSQL (`infra/docker-compose.yml`) + Drizzle ORM.
+- AI: `@google/genai`, server side only; model names from env. The API key never reaches the browser.
+- Event and script data: `apps/web/data/` (JSON, sourced).
+
+## Cultural source rules (PRD §4, mandatory)
+- Every kato sambah / petatah-petitih text comes from a source in `apps/web/data/sources.json`, copied verbatim (original spelling kept). `npm run check:data` must pass.
+- AI never writes, completes, or "fixes" Minangkabau text. Role-play lines are always read from the script data.
+- Meanings written by the team or AI carry `meaning_origin: "tim" | "ai"` and are shown as "arti bebas".
+- Never fabricate sources, page numbers, validator names, roles, or gala. Batagak Panghulu is always a simulation.
+- Unsourced or inferred items are labelled "perlu dikonfirmasi".
 
 ## Engineering rules
-- Follow existing project conventions; strict TypeScript in the frontend.
-- Validate API input and output; Pydantic for AI service schemas.
-- Keep AI generation separate from deterministic validation (constraint engine is code, not LLM).
-- Keep cultural source provenance. Never fabricate citations or page numbers.
-- Never mark AI-generated expressions as verified traditional expressions.
+- Numbers are computed by code; AI only writes narrative. Validate that every number, student name, and role id in AI text exists in its input.
+- Gemini output failing Zod: retry at most 2 times, then fall back to a code template.
+- Error format: `{ "success": false, "error": { "code", "message", "details" } }`.
 - Secrets only in environment variables. Never read, print, or commit `.env` files.
-- Implement error and loading states. Add tests for critical business logic.
+- Loading (skeleton), empty, and error states for every screen. Respect `prefers-reduced-motion`.
+- Tests for scoring, readiness, role plan, and the AI number validator.
 - Keep changes focused and small.
 
 ## Skills available in `.claude/skills/`
-- `brainstorming` → before designing a new feature.
-- `writing-plans` → turn a spec into a step-by-step plan.
-- `test-driven-development` → constraint engine, budget/participant/schedule validators.
-- `systematic-debugging` → any bug or failing test.
-- `verification-before-completion` → run tests/linters before saying something works.
-- `requesting-code-review` / `receiving-code-review` → before handing work to a teammate's PR review.
-- `frontend-design` + `design-intake` → any UI work (FE).
-- `webapp-testing` → Playwright checks of the running web app.
+- `design-intake` + `frontend-design` → any UI work.
 
 ## Definition of Done
-- Implementation follows the PRD and API contracts.
-- Relevant tests pass (show the command and output).
+- Follows the PRD; relevant tests, typecheck, lint, and `check:data` pass (show the command and output).
 - No secrets exposed; no unrelated files changed.
 - Documentation updated where necessary.
-- Report: modified files, test results, remaining dependencies, and a suggested commit message. **Do not commit it yourself.**
+- Report: modified files, test results, remaining dependencies, and the commit hash when committed.
 
-Do not build the entire project in one execution. Implement only the assigned task.
+Do not build the entire project in one execution. Implement one PRD §14 step at a time.

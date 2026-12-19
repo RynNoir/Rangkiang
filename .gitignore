@@ -1,0 +1,13 @@
+# Rahasia: hanya contoh yang boleh masuk git.
+.env
+.env.*
+!.env.example
+
+# Sisa lokal dari arsitektur lama (v2.1); tidak dipakai lagi.
+/apps/ai-service/
+/apps/api/
+
+node_modules/
+.venv/
+__pycache__/
+.DS_Store

@@ -1,48 +1,63 @@
 @import "tailwindcss";
 
-/* Nilai dan aturan pemakaian: apps/web/DESIGN.md. Aplikasi hanya punya tema terang. */
+/* Palet referensi (19 Des 2026): putih hangat, pastel, satu aksen oranye. Nilai, kontras, dan aturan: apps/web/DESIGN.md. */
 :root {
   color-scheme: light;
-  --background: #ffffff;
-  --foreground: #1f1a17;
-  --muted: #f3f1ee;
-  --muted-foreground: #5c5551;
-  --primary: #f5c21b;
-  --primary-foreground: #1f1a17;
-  --border: #e6e2de;
-  --input: #857c76;
-  --highlight: #fff0b3;
-  --destructive: #a61c28;
-  --ring: #3d4f9f;
-  --verified: #1e6b3c;
-  --unverified: #8a5300;
-  --ai-creative: #3d4f9f;
-  --marawa-black: #1f1a17;
-  --marawa-red: #a61c28;
-  --marawa-yellow: #f5c21b;
+  --background: #faf9f4;
+  --card: #ffffff;
+  --foreground: #1a1a1a;
+  --muted: #f2f0ea;
+  --muted-foreground: #6b6b6b;
+  --primary: #c9470e; /* oranye tua; teks putih 4,8:1 */
+  --primary-foreground: #ffffff;
+  --fab: #ea580c; /* isi FAB, ikon putih 3,6:1 */
+  --glow: #ff7f25; /* oranye referensi: dekorasi saja, jangan di belakang teks */
+  --ink: #141414;
+  --peach: #fce9dc;
+  --lavender: #ded1e8;
+  --sky: #d6ecf5;
+  --leaf: #3f6b3a;
+  --leaf-soft: #dbe8cd; /* mint */
+  --border: #eceae3;
+  --input: #8a8a8a;
+  --highlight: #fce9dc;
+  --warning: #8a5a00;
+  --warning-soft: #faf0cb; /* mentega */
+  --destructive: #b42318;
+  --destructive-soft: #fde7e4;
+  --ring: #2f5d8a;
 }
 
 @theme inline {
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
+  --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-fab: var(--fab);
+  --color-glow: var(--glow);
+  --color-ink: var(--ink);
+  --color-peach: var(--peach);
+  --color-lavender: var(--lavender);
+  --color-sky: var(--sky);
+  --color-leaf: var(--leaf);
+  --color-leaf-soft: var(--leaf-soft);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-highlight: var(--highlight);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
   --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
   --color-ring: var(--ring);
-  --color-verified: var(--verified);
-  --color-unverified: var(--unverified);
-  --color-ai-creative: var(--ai-creative);
-  --color-marawa-black: var(--marawa-black);
-  --color-marawa-red: var(--marawa-red);
-  --color-marawa-yellow: var(--marawa-yellow);
   --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --shadow-soft: 0 6px 24px rgb(26 26 26 / 0.06);
+  --shadow-glow: 0 8px 20px rgb(255 127 37 / 0.45);
 }
 
 @layer base {
@@ -51,11 +66,20 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans text-base leading-[1.55] antialiased;
+    @apply bg-background text-foreground font-sans text-base leading-[1.6] antialiased;
   }
 
   :focus-visible {
     outline: 3px solid var(--ring);
     outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
