@@ -56,7 +56,7 @@ export function SelectField({ label, hint, error, className, children, ...props 
   return (
     <Field label={label} hint={hint} error={error}>
       {(control) => (
-        <select className={cn(controlClass(error), "h-13", className)} {...control} {...props}>
+        <select className={cn(controlClass(error), "h-13 px-2.5", className)} {...control} {...props}>
           {children}
         </select>
       )}
