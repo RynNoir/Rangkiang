@@ -16,6 +16,10 @@ final class MockAiService implements AiService
         'verification_status' => 'unverified',
     ];
 
+    private const CREATIVE_LABEL = 'AI-generated creative expression — not verified traditional Petatah-Petitih.';
+
+    private const PASAMBAHAN_NOTICE = 'Draf contoh. Urutan dan isi adat perlu diperiksa guru atau praktisi.';
+
     public function query(array $payload): array
     {
         return [
@@ -103,7 +107,7 @@ final class MockAiService implements AiService
                 'main_script' => '[MOCK] Isi naskah',
                 'closing' => '[MOCK] Penutup',
                 'explanation' => '[MOCK] Penjelasan',
-            ]] + $this->expressionResult('ai_generated', null);
+            ]] + $this->expressionResult('ai_generated', self::PASAMBAHAN_NOTICE);
         }
 
         return ['expressions' => [[
@@ -113,8 +117,8 @@ final class MockAiService implements AiService
             'usage_context' => $payload['context'],
             'source' => null,
             'verification_status' => 'ai_generated',
-            'label' => null,
-        ]]] + $this->expressionResult('ai_generated', null);
+            'label' => self::CREATIVE_LABEL,
+        ]]] + $this->expressionResult('ai_generated', self::CREATIVE_LABEL);
     }
 
     /** @return array<string, mixed> */

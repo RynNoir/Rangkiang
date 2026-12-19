@@ -16,6 +16,12 @@ php artisan serve
 ```
 API tersedia di `http://localhost:8000/api/v1`, health check di `/up`.
 
+## Data demo
+```bash
+php artisan db:seed
+```
+Membuat akun `guru.demo@example.com` (password `demo-pasambahan`) beserta riwayat: satu pertanyaan, rencana Makan Bajamba untuk 90 siswa dengan anggaran Rp2.000.000, rencana yang sama dengan anggaran Rp500.000 yang gagal validasi, satu contoh ungkapan, dan satu draf pasambahan. Semua isinya bertanda `[MOCK]`, bukan pengetahuan budaya nyata. Aman dijalankan berulang, dan ditolak di production.
+
 ## Mode AI service
 - `AI_SERVICE_MOCK=true`: data contoh bertanda `[MOCK]`, tanpa memanggil FastAPI.
 - `AI_SERVICE_MOCK=false`: memanggil `AI_SERVICE_URL` dengan `X-Service-Token: <AI_SERVICE_TOKEN>`.
