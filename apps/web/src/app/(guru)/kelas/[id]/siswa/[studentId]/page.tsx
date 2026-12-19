@@ -89,7 +89,7 @@ export default async function StudentReportPage({ params }: PageProps<"/kelas/[i
                   </span>
                   <span className="tabular-nums text-muted-foreground">{t.best === null ? "belum dicoba" : `skor terbaik ${t.best} · ${t.attempts}×`}</span>
                 </div>
-                <p className="mt-1 text-[15px] leading-7">
+                <p className="mt-1 text-[15px] leading-7 whitespace-pre-line">
                   <MissingHighlight text={t.text} missing={t.best === null ? [] : t.missing} />
                 </p>
               </li>

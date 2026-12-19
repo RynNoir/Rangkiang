@@ -34,9 +34,9 @@
     "url": "https://min.wikisource.org/wiki/Buku:Pedoman_Parsambahan_dan_Pidato_Adat_Minangkabau.pdf",
     "license": "Domain publik menurut Wikimedia Commons.",
     "region": "Minangkabau (tidak menyebut nagari)",
-    "used_for": "Makan Bajamba: kandidat teks \"Parsambahan mamintak djamu makan\" (hlm. 7)",
-    "status": "kandidat",
-    "notes": "Ejaan lama (dj, tj). Belum diimpor."
+    "used_for": "Babako: “Pidato mangantakan anak” (hlm. 47–49). Batagak Rumah: “Parsambahan batagak rumah” (hlm. 22–23).",
+    "status": "dipakai",
+    "notes": "Ejaan lama (dj, tj). Teks dari transkripsi min.wikisource, dicek terhadap pindaian; selisih dicatat di source-texts/pedoman-parsambahan.json. Nomor halaman mengikuti nomor cetak (PDF 47, 49 = hlm. 22, 23; PDF 97, 99, 101 = hlm. 47, 48, 49)."
   },
   {
     "id": "magek-2019",

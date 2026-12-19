@@ -124,7 +124,7 @@ export function Practice({
               {hidden ? (
                 <p className="text-[17px] text-muted-foreground italic">Ucapkan giliranmu tanpa melihat teks.</p>
               ) : (
-                <p className="text-lg leading-8">
+                <p className="text-lg leading-8 whitespace-pre-line">
                   {isMine && isCurrent && result ? <MissingHighlight text={t.text} missing={result.missing} /> : t.text}
                 </p>
               )}
