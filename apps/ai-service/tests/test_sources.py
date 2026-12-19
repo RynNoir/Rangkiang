@@ -1,13 +1,7 @@
-import json
-from pathlib import Path
+from app.ingest import SOURCES_DIR as SOURCES
+from app.ingest import parse_source
 
-SOURCES = Path(__file__).parent.parent / "data" / "sources"
 REQUIRED = {"id", "title", "url", "publisher", "authors", "accessed", "license", "source_type", "verification_status", "text_included"}
-
-
-def front_matter(path: Path) -> tuple[dict, str]:
-    _, fm, body = path.read_text().split("---\n", 2)
-    return {k: json.loads(v) for k, v in (line.split(": ", 1) for line in fm.strip().splitlines())}, body
 
 
 def test_every_source_has_provenance_and_starts_unverified():
@@ -15,7 +9,7 @@ def test_every_source_has_provenance_and_starts_unverified():
     files = [f for f in files if f.name != "README.md"]
     assert files
     for f in files:
-        meta, body = front_matter(f)
+        meta, body = parse_source(f)
         assert REQUIRED <= meta.keys(), f.name
         assert meta["id"] == f.stem, f.name
         assert meta["verification_status"] == "unverified", f.name

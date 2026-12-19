@@ -83,6 +83,17 @@ docker compose down -v   # wipe and re-run the migration from scratch
 ```
 The team-wide stack (one Postgres with schemas `app` and `knowledge`) belongs in `infra/docker-compose.yml`.
 
+## Ingestion
+`data/sources/*.md` -> 200-word chunks (40-word overlap, never crossing a page marker) -> `gemini-embedding-001` (768 dims) -> Postgres.
+```bash
+docker compose up -d --wait
+.venv/bin/python -m app.ingest   # needs KNOWLEDGE_DATABASE_URL; unchanged sources are skipped
+```
+Free tier embeds about 100 texts per minute; the CLI waits and retries automatically.
+Retrieval is hybrid: vector search + Indonesian keyword search, fused by reciprocal rank (`app/retrieval.py`).
+
 ## Current limitation
-Sources are collected (`data/sources/`) and the schema exists, but ingestion is not built yet, so retrieval returns nothing:
-`query` answers `not_found`, verified expressions return `not_found`, and event plans mark every cultural script `unverified`.
+- Graph traversal (entities/relationships) is not built yet; retrieval uses text chunks only.
+- All sources are `unverified` until a validator signs them off, so answers and scripts are labelled accordingly.
+- Verified-mode expressions return `not_found`: `cultural_expressions` has no validated rows yet.
+- Sources with `pdf_page` markers return `page: null` (no printed page number is guessed).

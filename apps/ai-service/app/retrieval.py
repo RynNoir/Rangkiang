@@ -1,8 +1,20 @@
-"""Knowledge retrieval seam. Hybrid retrieval (pgvector + keyword + graph traversal) plugs in here."""
+"""Hybrid knowledge retrieval (PRD 7.3): vector search + keyword search, fused by reciprocal rank.
 
+Graph traversal (cultural_entities / cultural_relationships) joins this in a later step.
+"""
+
+import logging
+
+import psycopg
 from pydantic import BaseModel
 
+from app import gemini
+from app.config import get_settings
 from app.schemas import ExpressionDraft, Source
+
+log = logging.getLogger(__name__)
+_CANDIDATES = 20  # per method, before fusion
+_RRF_K = 60
 
 
 class Chunk(BaseModel):
@@ -15,15 +27,71 @@ class StoredExpression(BaseModel):
     source: Source
 
 
+def to_pgvector(values: list[float]) -> str:
+    return "[" + ",".join(map(str, values)) + "]"
+
+
+_SEARCH_SQL = """
+WITH vec AS (
+    SELECT c.id, row_number() OVER (ORDER BY e.embedding <=> %(v)s::vector) AS r
+    FROM knowledge.embeddings e JOIN knowledge.document_chunks c ON c.id = e.chunk_id
+    ORDER BY e.embedding <=> %(v)s::vector
+    LIMIT %(n)s
+),
+-- OR-query so a question's filler words ("apa", "bagaimana") do not block matches.
+q AS (
+    SELECT to_tsquery('indonesian', replace(plainto_tsquery('indonesian', %(t)s)::text, '&', '|')) AS q
+),
+kw AS (
+    SELECT c.id, row_number() OVER (ORDER BY ts_rank(c.content_tsv, q.q) DESC) AS r
+    FROM knowledge.document_chunks c, q
+    WHERE c.content_tsv @@ q.q
+    ORDER BY ts_rank(c.content_tsv, q.q) DESC
+    LIMIT %(n)s
+),
+fused AS (
+    SELECT id, sum(1.0 / (%(k)s + r)) AS score
+    FROM (SELECT * FROM vec UNION ALL SELECT * FROM kw) ranked
+    GROUP BY id
+)
+SELECT d.title, c.page, d.verification_status, c.content
+FROM fused f
+JOIN knowledge.document_chunks c ON c.id = f.id
+JOIN knowledge.documents d ON d.id = c.document_id
+WHERE d.verification_status <> 'rejected'
+ORDER BY f.score DESC
+LIMIT %(limit)s
+"""
+
+
+def search(conn: psycopg.Connection, query_vector: list[float], query_text: str, limit: int = 8) -> list[Chunk]:
+    rows = conn.execute(
+        _SEARCH_SQL,
+        {"v": to_pgvector(query_vector), "t": query_text, "n": _CANDIDATES, "k": _RRF_K, "limit": limit},
+    ).fetchall()
+    return [
+        Chunk(source=Source(document_title=title, page=page, verification_status=status), text=content)
+        for title, page, status, content in rows
+    ]
+
+
 def retrieve(query: str, limit: int = 8) -> list[Chunk]:
-    # shortcut: knowledge schema and ingestion are not built yet, so nothing is retrieved
-    # and callers disclose "not found"; replace with pgvector + graph retrieval.
-    return []
+    url = get_settings().knowledge_database_url.get_secret_value()
+    if not url:
+        return []  # knowledge base not configured: callers disclose "not found"
+    vector = gemini.embed([query], "RETRIEVAL_QUERY")[0]
+    try:
+        # shortcut: one connection per request; add a psycopg_pool pool if request volume grows.
+        with psycopg.connect(url, connect_timeout=5) as conn:
+            return search(conn, vector, query, limit)
+    except psycopg.OperationalError as exc:
+        log.warning("Knowledge DB unavailable: %s", type(exc).__name__)
+        raise gemini.AIUnavailable("Knowledge base is unavailable") from exc
 
 
 def find_expressions(context: str, kind: str, limit: int = 3) -> list[StoredExpression]:
     """Return only expressions stored with verification_status == "verified"."""
-    # shortcut: knowledge.cultural_expressions is not built yet; replace with a DB query.
+    # shortcut: knowledge.cultural_expressions has no validated rows yet; replace with a DB query once it does.
     return []
 
 

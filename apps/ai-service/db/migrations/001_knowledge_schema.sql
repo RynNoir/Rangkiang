@@ -54,7 +54,7 @@ CREATE TABLE knowledge.document_chunks (
 );
 CREATE INDEX ON knowledge.document_chunks USING gin (content_tsv);
 
--- 768 dims: gemini-embedding-2 with output_dimensionality=768 (HNSW supports up to 2000).
+-- 768 dims: gemini-embedding-001 with output_dimensionality=768 (HNSW supports up to 2000).
 CREATE TABLE knowledge.embeddings (
     chunk_id    bigint PRIMARY KEY REFERENCES knowledge.document_chunks (id) ON DELETE CASCADE,
     model       text NOT NULL,

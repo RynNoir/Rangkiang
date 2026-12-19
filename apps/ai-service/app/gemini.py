@@ -54,6 +54,30 @@ def generate_json(prompt: str, schema: type[T]) -> T:
         raise AIUnavailable("AI provider is unavailable") from exc
 
 
+EMBED_DIM = 768  # must match vector(768) in db/migrations/001_knowledge_schema.sql
+_EMBED_BATCH = 50
+
+
+def embed(texts: list[str], task_type: str) -> list[list[float]]:
+    """task_type: RETRIEVAL_DOCUMENT for stored chunks, RETRIEVAL_QUERY for user questions."""
+    s = get_settings()
+    vectors: list[list[float]] = []
+    try:
+        for i in range(0, len(texts), _EMBED_BATCH):
+            resp = get_client().models.embed_content(
+                model=s.gemini_embedding_model,
+                contents=texts[i : i + _EMBED_BATCH],
+                config=types.EmbedContentConfig(output_dimensionality=EMBED_DIM, task_type=task_type),
+            )
+            vectors += [e.values for e in resp.embeddings]
+    except Exception as exc:
+        log.warning("Gemini embedding failed: %s", type(exc).__name__)
+        raise AIUnavailable("AI provider is unavailable") from exc
+    if len(vectors) != len(texts) or any(len(v) != EMBED_DIM for v in vectors):
+        raise AIUnavailable("AI returned an invalid embedding")
+    return vectors
+
+
 if __name__ == "__main__":
     # Manual connectivity check: python -m app.gemini
     print(f"model={get_settings().gemini_model} vertex={get_settings().gemini_use_vertex}")

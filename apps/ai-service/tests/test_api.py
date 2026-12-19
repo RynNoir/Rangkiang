@@ -24,6 +24,7 @@ EVENT = {
 @pytest.fixture(autouse=True)
 def token(monkeypatch):
     monkeypatch.setenv("AI_SERVICE_TOKEN", "secret")
+    monkeypatch.setenv("KNOWLEDGE_DATABASE_URL", "")  # never hit a real DB/Gemini from these tests, whatever .env says
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()
