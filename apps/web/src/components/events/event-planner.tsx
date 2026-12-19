@@ -1,17 +1,17 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
-import { startTransition, useState } from "react";
+import { useState } from "react";
 import { ActionBar } from "@/components/layout/action-bar";
 import { PageHeading } from "@/components/layout/page-heading";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
-import { generateEvent, saveEvent } from "@/lib/api";
+import { generateEvent } from "@/lib/api";
+import { queryKeys } from "@/lib/query-keys";
 import { EventForm } from "./event-form";
 import { PlanResult } from "./plan-result";
 import { PlanWaiting } from "./plan-waiting";
-import { eventQueryKey } from "./saved-event";
+import { useSaveEvent } from "./use-save-event";
 
 export function EventPlanner() {
   const [round, setRound] = useState(0);
@@ -20,20 +20,13 @@ export function EventPlanner() {
 
 /** Form tetap terpasang selama menunggu dan setelah hasil tampil, supaya isian guru tidak hilang. */
 function Planner({ onSaved }: { onSaved: () => void }) {
-  const router = useRouter();
   const queryClient = useQueryClient();
-  const generate = useMutation({ mutationFn: generateEvent });
-  const save = useMutation({
-    mutationFn: saveEvent,
-    onSuccess: (event) => {
-      queryClient.setQueryData(eventQueryKey(event.id), event);
-      // Next menyimpan keadaan halaman ini, jadi kosongkan untuk acara berikutnya bersamaan dengan pindah halaman.
-      startTransition(() => {
-        router.replace(`/assistant/event-planner/${event.id}`);
-        onSaved();
-      });
-    },
+  const generate = useMutation({
+    mutationFn: generateEvent,
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: queryKeys.history }),
   });
+  // Next menyimpan keadaan halaman ini, jadi dikosongkan untuk acara berikutnya.
+  const save = useSaveEvent(onSaved);
   const plan = generate.data;
 
   function edit() {

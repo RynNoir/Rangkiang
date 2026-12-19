@@ -25,6 +25,11 @@ export function formatDate(value: string): string {
   }).format(new Date(value));
 }
 
+/** Contoh: 19 Desember 2026 pukul 14.30 */
+export function formatDateTime(value: string): string {
+  return new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeStyle: "short" }).format(new Date(value));
+}
+
 /** Membaca bilangan bulat yang boleh memakai "Rp" dan titik ribuan. `null` bila bukan bilangan bulat. */
 export function parseInteger(text: string): number | null {
   const digits = text.replace(/^\s*Rp/i, "").trim();
