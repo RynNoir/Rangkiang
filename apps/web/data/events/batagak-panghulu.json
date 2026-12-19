@@ -91,7 +91,7 @@
       "confirmed": true,
       "source_id": "hakimy-pegangan",
       "ref": "hlm. 140",
-      "quote": "digantikan oleh nan banamo kini bagala Datuak"
+      "quote": "digantikan oleh nan banamo . . . kini bagala Datuak"
     },
     {
       "id": "juru-sambah-alek",
@@ -245,7 +245,7 @@
           "id": "bp-manyampaikan-maksud-02",
           "role_id": "juru-sambah-alek",
           "speaker_label": "(pembicara pidato)",
-          "text": "Penghulu banyak nan batuah, tuangku banyak nan kiramat, dubalang banyak nan sati. Kariah talatak ateh banta, banta basusun ampek-ampek, sambia tagak ambo manyambah, manyambah lalu ka nan rapek. Batagak batu palano, tampek urang membuek saka, tagak basabab bakarano, sapakat silang nan bapangka. Manuruik papatah cupak gantang, dek banyak ragu kok tibo, dek lamo lupo kok datang, manusia basifat kilaf, kok gawa ambo manyambah, maaf dimintak banyak-banyak, di Datuak... tibonyo sambah.",
+          "text": "Penghulu banyak nan batuah, tuangku banyak nan kiramat, dubalang banyak nan sati. Kariah talatak ateh banta, banta basusun ampek-ampek, sambia tagak ambo manyambah, manyambah lalu ka nan rapek. Batagak batu palano, tampek urang membuek saka, tagak basabab bakarano, sapakat silang nan bapangka. Manuruik papatah cupak gantang, dek banyak ragu kok tibo, dek lamo lupo kok datang, manusia basifat kilaf, kok gawa ambo manyambah, maaf dimintak banyak-banyak, di Datuak . . . tibonyo sambah.",
           "text_normalized": null,
           "meaning_id": null,
           "meaning_origin": null,
@@ -335,7 +335,7 @@
           "id": "bp-manyampaikan-maksud-06",
           "role_id": "juru-sambah-alek",
           "speaker_label": "(pembicara pidato)",
-          "text": "Patah tumbuah hilang baganti, tantangan gala datuak. digantikan oleh nan banamo kini bagala Datuak Hanyo baato hanyo lai, tantangan gala pusako nan bak itu, nak bakambang leba, baamba gadang baanjuang tinggi, jo niniak-mamak dalam nagari. Sakian sajo sambah pado Datuak, kato nan harap dibunisi.",
+          "text": "Patah tumbuah hilang baganti, tantangan gala datuak . . . digantikan oleh nan banamo . . . kini bagala Datuak Hanyo baato hanyo lai, tantangan gala pusako nan bak itu, nak bakambang leba, baamba gadang baanjuang tinggi, jo niniak-mamak dalam nagari. Sakian sajo sambah pado Datuak, kato nan harap dibunisi.",
           "text_normalized": null,
           "meaning_id": null,
           "meaning_origin": null,
@@ -373,13 +373,13 @@
           "region": "Minangkabau (sumber tidak menyebut nagari)",
           "incomplete": false,
           "role_confirmed": false,
-          "note": "Label sumber hanya “JAWABNYA”; dianggap jawaban pihak pangkalan. Pergantian halaman 140→141 jatuh di antara “ban” dan “sabuah”; cek kata aslinya di pindaian."
+          "note": "Label sumber hanya “JAWABNYA”; dianggap jawaban pihak pangkalan karena jawaban berikutnya berlabel “Jawab dari urang sipangkalan”."
         },
         {
           "id": "bp-manyampaikan-maksud-08",
           "role_id": "juru-sambah-pangka",
           "speaker_label": "Jawab dari urang sipangkalan",
-          "text": "Angku Datuak... Tantang sambah nan bak kian, lah nyato siang bak ari, lah jaleh tarang bak bulan, di dalam cupak jo gantang di lingkuang mungkin jo patuik, manuruik barih balabeh adat, lah sanang di dalam hati, suni di dalam kiro-kiro, gayuang lai basambuik, kato lai bajawab, lah suko kami ka sadonyo. Asa kapeh lai ka jadi banang, dek-mancari kato nan saukua, bana nan saiyo, sabab di dalam adat, juo, saukua mangko manjadi, sasuai mangko takanak, de Datuak datang jo adat, kami mananti dalam adat, agak sugiro malah Datuak, harok juo di nan lai, cameh juo di nan tidak. Sakian jawab dari kami.",
+          "text": "Angku Datuak . . . Tantang sambah nan bak kian, lah nyato siang bak ari, lah jaleh tarang bak bulan, di dalam cupak jo gantang di lingkuang mungkin jo patuik, manuruik barih balabeh adat, lah sanang di dalam hati, suni di dalam kiro-kiro, gayuang lai basambuik, kato lai bajawab, lah suko kami ka sadonyo. Asa kapeh lai ka jadi banang, dek-mancari kato nan saukua, bana nan saiyo, sabab di dalam adat, juo, saukua mangko manjadi, sasuai mangko takanak, de Datuak datang jo adat, kami mananti dalam adat, agak sugiro malah Datuak, harok juo di nan lai, cameh juo di nan tidak. Sakian jawab dari kami.",
           "text_normalized": null,
           "meaning_id": null,
           "meaning_origin": null,
@@ -396,7 +396,7 @@
           "region": "Minangkabau (sumber tidak menyebut nagari)",
           "incomplete": false,
           "role_confirmed": true,
-          "note": null
+          "note": "Di pindaian ada tanda kecil tidak jelas di antara “dek” dan “mancari”; transkripsi menulis “dek-mancari”."
         }
       ]
     },

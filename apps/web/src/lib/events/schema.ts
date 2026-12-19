@@ -115,6 +115,12 @@ export const eventSchema = z.object({
 export const sourceTextSchema = z.object({
   url: z.string(),
   pages: z.record(z.string(), z.object({ page: z.string(), text: z.string() })),
+  scan_url: z.string(),
+  /** Transkripsi Wikisource dicek terhadap pindaian; setiap perbedaan dicatat, bukan disembunyikan. */
+  checked_against_scan: z.object({ date: z.string(), method: z.string(), pages: z.array(z.string()) }),
+  corrections: z.array(
+    z.object({ pdf_page: z.string(), transcription: z.string(), scan: z.string(), reason: z.string() }),
+  ),
 });
 
 export type Source = z.infer<typeof sourceSchema>;
