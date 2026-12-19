@@ -1,22 +1,27 @@
-# Pasambahan AI
+# Rangkiang
 
-Cultural Intelligence Engine untuk pendidikan Budaya Alam Minangkabau (BAM). Hackathon MVP.
+Latihan kato sambah dan kesiapan acara adat untuk siswa. Hackathon MVP (PRD v3.0).
 
-- Product requirements: [`docs/PRD.md`](docs/PRD.md)
+- Product requirements: [`docs/PRD.md`](docs/PRD.md) (versi lama di [`docs/archive/`](docs/archive/))
 - Aturan kerja & Git: [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md)
-- Instruksi Claude Code: [`CLAUDE.md`](CLAUDE.md), skills di [`.claude/skills/`](.claude/skills/)
+- Database: [`docs/DATABASE.md`](docs/DATABASE.md)
+- Sumber teks adat: [`docs/sources/pasambahan-agam.md`](docs/sources/pasambahan-agam.md)
+- Instruksi Claude Code: [`CLAUDE.md`](CLAUDE.md)
 
 ## Struktur
-| Folder | Isi | Owner |
-|---|---|---|
-| `apps/web` | Next.js | Frontend |
-| `apps/api` | Laravel | Backend |
-| `apps/ai-service` | FastAPI + Gemini | AI/LLM |
-| `packages/api-contracts` | OpenAPI & schemas | Bersama |
+| Folder | Isi |
+|---|---|
+| `apps/web` | Aplikasi Next.js full stack: UI, Route Handlers API, Drizzle, Gemini |
+| `apps/web/data` | Data acara, naskah kato sambah, dan registri sumber (JSON) |
+| `infra` | PostgreSQL lokal (Docker) |
+| `docs` | PRD, catatan sumber, panduan |
 
 ## Mulai
 ```bash
-git config core.hooksPath .githooks
-cp .env.example .env
+docker compose -f infra/docker-compose.yml up -d --wait
+cd apps/web
+cp .env.example .env.local      # isi GEMINI_API_KEY
+npm install
+npm run db:migrate && npm run db:seed
+npm run dev                     # http://localhost:3000
 ```
-Branch pertama: `feat/fe-foundation`, `feat/be-foundation`, `feat/ai-foundation` (dari `develop`).
