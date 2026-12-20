@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/auth";
 import { classReports } from "@/lib/classes";
 import { handle } from "@/lib/http";
 import { LEVEL_LABEL } from "@/lib/readiness";
@@ -12,7 +13,7 @@ function cell(v: unknown): string {
 /** CSV nilai (PRD §2.9). Kolom nilai guru kosong sampai guru menyetujui. */
 export const GET = handle(async (_req: Request, ctx: RouteContext<"/api/classes/[id]/export">) => {
   const { id } = await ctx.params;
-  const { cls, reports, evaluations } = await classReports(id);
+  const { cls, reports, evaluations } = await classReports(id, (await requireUser("guru")).id);
   const header = ["Nama", "Peran", "Cadangan", "Giliran dicoba", "Jumlah giliran", "Skor kesesuaian (perkiraan)", "Tingkat", "Usulan nilai", "Nilai guru", "Disetujui", "Catatan guru"];
   const rows = reports.map((r) => {
     const e = evaluations[r.student.id];

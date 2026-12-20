@@ -3,16 +3,17 @@ import { cn } from "@/lib/utils";
 
 /** Pakai `buttonVariants()` pada <Link> bila tindakannya berpindah halaman. */
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none",
   {
     variants: {
       variant: {
         /** Satu per layar, untuk tindakan utama. */
-        primary: "bg-primary text-primary-foreground hover:bg-primary/90",
+        primary:
+          "bg-primary text-primary-foreground shadow-[0_10px_22px_-10px_rgb(201_71_14/0.75)] hover:-translate-y-0.5 hover:bg-[#b83f0b] hover:shadow-[0_14px_26px_-10px_rgb(201_71_14/0.8)]",
         /** Ajakan sekunder yang menonjol, misalnya di dalam banner. */
-        ink: "bg-ink text-white hover:bg-ink/85",
-        outline: "border-[1.5px] border-border bg-card font-medium shadow-soft hover:bg-muted",
-        ghost: "hover:bg-muted",
+        ink: "bg-ink text-white shadow-[0_10px_22px_-12px_rgb(20_20_20/0.7)] hover:-translate-y-0.5 hover:bg-ink/85",
+        outline: "border-[1.5px] border-border bg-card font-medium shadow-soft hover:border-primary/40 hover:text-primary",
+        ghost: "hover:bg-peach hover:text-primary",
       },
       size: {
         default: "min-h-13 px-6 text-base",

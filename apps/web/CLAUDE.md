@@ -9,7 +9,9 @@ Read the root `CLAUDE.md` and `docs/PRD.md` (v3.0) first. This folder is the who
 - `src/lib/role-plan.ts`, `src/lib/readiness.ts` — role plan and per-student report, computed by code.
 - `src/lib/ai/` — Gemini (server only), output validated with Zod and `validateAiText`; template fallback.
 - `src/db/` — Drizzle schema; migrations in `drizzle/`.
-- `src/app/api/` — Route Handlers (PRD §6.4). `src/app/{acara,kelas}` teacher screens, `src/app/{masuk,k}` student screens.
+- `src/lib/auth.ts` — username + password accounts (scrypt), hashed session tokens in `sessions`. `src/proxy.ts` routes by role.
+- `src/app/api/` — Route Handlers (PRD §6.4). `src/app/(guru)` teacher screens, `src/app/(siswa)` student screens, `src/app/{masuk,daftar}` sign-in.
+- Recordings: audio stored in Postgres (`recordings`), transcribed by Gemini when a key is set, scored by code. The teacher gives the final grade.
 
 ## Rules
 - Never write or edit Minangkabau text by hand or with AI. Import it verbatim from a registered source, keep the page snapshot in `data/source-texts/`, and record any scan correction in its `corrections`.

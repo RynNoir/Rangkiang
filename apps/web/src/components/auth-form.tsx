@@ -1,0 +1,170 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { ArrowRight, GraduationCap, Presentation } from "lucide-react";
+import { RangkiangMark } from "@/components/brand";
+import { Button } from "@/components/ui/button";
+import { controlClass, Field } from "@/components/ui/field";
+import { FormError } from "@/components/ui/form-error";
+import { api } from "@/lib/client-api";
+import { cn } from "@/lib/utils";
+
+type Role = "guru" | "siswa";
+
+const ROLES: { id: Role; label: string; hint: string; icon: typeof Presentation }[] = [
+  { id: "siswa", label: "Siswa", hint: "Gabung kelas dengan kode, latih peranmu.", icon: GraduationCap },
+  { id: "guru", label: "Guru", hint: "Buat acara, bagi peran, nilai latihan.", icon: Presentation },
+];
+
+/** Form masuk / daftar. Setelah berhasil, diarahkan ke beranda sesuai peran akun. */
+export function AuthForm({ mode }: { mode: "masuk" | "daftar" }) {
+  const router = useRouter();
+  const [role, setRole] = useState<Role>("siswa");
+  const [displayName, setDisplayName] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const register = mode === "daftar";
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await api<{ role: Role }>(register ? "/api/auth/register" : "/api/auth/login", {
+        method: "POST",
+        body: register ? { role, displayName, username, password } : { username, password },
+      });
+      const next = new URLSearchParams(window.location.search).get("kode");
+      router.replace(res.role === "guru" ? "/" : next ? `/siswa?kode=${encodeURIComponent(next)}` : "/siswa");
+      router.refresh();
+    } catch (err) {
+      setError((err as Error).message);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      {register && (
+        <fieldset>
+          <legend className="mb-2 font-medium">Saya mendaftar sebagai</legend>
+          <div className="grid grid-cols-2 gap-3">
+            {ROLES.map((r) => {
+              const on = role === r.id;
+              const Icon = r.icon;
+              return (
+                <label
+                  key={r.id}
+                  className={cn(
+                    "relative flex cursor-pointer flex-col gap-1 rounded-xl border-[1.5px] p-3.5 transition-all",
+                    on ? "border-primary bg-peach shadow-[0_8px_20px_-10px_rgb(201_71_14/0.6)]" : "border-border bg-card hover:border-primary/40",
+                  )}
+                >
+                  <input type="radio" name="role" value={r.id} checked={on} onChange={() => setRole(r.id)} className="peer sr-only" />
+                  <span className="flex items-center justify-between">
+                    <span className="flex items-center gap-2 font-semibold">
+                      <Icon className="size-5 text-primary" aria-hidden="true" /> {r.label}
+                    </span>
+                    <span className={cn("grid size-5 place-items-center rounded-full border-2", on ? "border-primary" : "border-input")} aria-hidden="true">
+                      {on && <span className="size-2.5 rounded-full bg-primary" />}
+                    </span>
+                  </span>
+                  <span className="text-[13px] leading-snug text-muted-foreground">{r.hint}</span>
+                  <span className="pointer-events-none absolute inset-0 rounded-xl peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring" />
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+
+      {register && (
+        <Field label="Nama lengkap" hint="Nama ini yang dilihat guru dan teman sekelas.">
+          {(p) => <input {...p} value={displayName} onChange={(e) => setDisplayName(e.target.value)} required minLength={2} maxLength={60} autoComplete="name" className={cn(controlClass(), "min-h-12 bg-card")} />}
+        </Field>
+      )}
+      <Field label="Nama pengguna" hint={register ? "Huruf kecil, angka, titik, atau garis bawah. Contoh: rina.putri" : undefined}>
+        {(p) => (
+          <input
+            {...p}
+            value={username}
+            onChange={(e) => setUsername(e.target.value.toLowerCase())}
+            required
+            minLength={3}
+            maxLength={32}
+            autoCapitalize="none"
+            autoComplete="username"
+            className={cn(controlClass(), "min-h-12 bg-card")}
+          />
+        )}
+      </Field>
+      <Field label="Kata sandi" hint={register ? "Minimal 8 karakter." : undefined}>
+        {(p) => (
+          <input
+            {...p}
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            minLength={register ? 8 : 1}
+            autoComplete={register ? "new-password" : "current-password"}
+            className={cn(controlClass(), "min-h-12 bg-card")}
+          />
+        )}
+      </Field>
+
+      <FormError message={error ?? undefined} />
+      <Button type="submit" className="mt-1 w-full" disabled={busy}>
+        {busy ? "Memproses…" : register ? "Buat akun" : "Masuk"}
+        {!busy && <ArrowRight className="size-5" aria-hidden="true" />}
+      </Button>
+      <p className="text-center text-[15px] text-muted-foreground">
+        {register ? "Sudah punya akun? " : "Belum punya akun? "}
+        <Link href={register ? "/masuk" : "/daftar"} className="font-semibold text-primary underline-offset-4 hover:underline">
+          {register ? "Masuk" : "Daftar"}
+        </Link>
+      </p>
+    </form>
+  );
+}
+
+/** Tata letak halaman masuk/daftar: panel peach dengan alur singkat (desktop) dan kartu form. */
+export function AuthScreen({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
+  return (
+    <main className="grid min-h-dvh md:grid-cols-[1.1fr_1fr]">
+      <section className="relative hidden flex-col justify-between overflow-hidden bg-peach p-10 md:flex">
+        <p className="flex items-center gap-2 text-lg font-semibold">
+          <RangkiangMark className="h-9 w-7" /> Rangkiang
+        </p>
+        <div className="max-w-md">
+          <h2 className="text-[32px] leading-tight font-semibold">
+            Siapkan acara <span className="text-primary">adat</span> bersama kelasmu
+          </h2>
+          <ol className="mt-6 flex flex-col gap-3 text-[15px]">
+            {["Guru membuat acara dan membagikan kode kelas.", "Siswa membuat akun, lalu bergabung dengan kode.", "Guru membagi peran; siswa berlatih dan mengirim rekaman.", "AI memberi skor awal, guru menetapkan nilai akhir."].map((t, i) => (
+              <li key={t} className="flex gap-3">
+                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-card text-sm font-semibold text-primary shadow-soft">{i + 1}</span>
+                {t}
+              </li>
+            ))}
+          </ol>
+        </div>
+        <RangkiangMark className="absolute -right-6 -bottom-6 h-56 w-40 opacity-90" />
+      </section>
+      <section className="flex items-center justify-center px-5 py-10">
+        <div className="w-full max-w-sm">
+          <p className="mb-8 flex items-center gap-2 font-semibold md:hidden">
+            <RangkiangMark className="h-8 w-6" /> Rangkiang
+          </p>
+          <h1 className="text-[26px] leading-tight font-semibold">{title}</h1>
+          <p className="mt-1 mb-6 text-muted-foreground">{subtitle}</p>
+          {children}
+        </div>
+      </section>
+    </main>
+  );
+}

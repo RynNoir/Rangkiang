@@ -54,7 +54,7 @@ Poppins 400/500/600.
 ### Tombol
 | Varian | Rupa | Kapan |
 |---|---|---|
-| `primary` | Pil oranye `primary`, teks putih | Satu tindakan utama per layar |
+| `primary` | Pil oranye `primary`, teks putih, bayangan `shadow-glow`; naik 1 px saat hover, mengecil 0,98 saat ditekan | Satu tindakan utama per layar |
 | `ink` | Pil hitam `ink`, teks putih, ikon panah ↗ di kanan | Ajakan sekunder yang menonjol di dalam banner |
 | `outline` | Pil putih, garis halus, bayangan tipis | Tindakan sekunder (salin, CSV, keluar) |
 | `ghost` | Tanpa latar | Tindakan tersier |
@@ -63,13 +63,16 @@ Poppins 400/500/600.
 
 Target sentuh minimal 44 px untuk semua tombol.
 
-### Navigasi guru
+### Navigasi (guru dan siswa)
+Satu komponen `AppNav` dengan varian `guru` dan `siswa`, dibungkus `AppFrame`.
 - **HP (< 768 px):** bilah bawah putih yang melayang, `rounded-2xl`, dengan bayangan lembut.
-  - Urutan: Beranda, Acara, FAB "Buat acara" bulat di tengah, Kesiapan, Siswa.
-  - Item aktif berwarna oranye dengan pil `primary/12` di belakang ikon.
-  - Berbeda dari referensi, label teks 12 px tetap ditampilkan karena guru perlu tahu arti setiap ikon.
-- **Desktop (≥ 768 px):** sidebar kiri selebar 256 px, berisi logo, tombol pil "Buat acara", menu yang sama, dan catatan "Akun guru demo".
-- `BottomAction` di HP duduk di atas bilah nav. Variabel CSS `--nav-b` dan `--nav-l` di `(guru)/layout.tsx` mengatur jaraknya.
+  - Guru: Beranda, Acara, FAB "Buat" bulat di tengah, Kesiapan, Rekaman.
+  - Siswa: Beranda, FAB "Gabung" di tengah, Latihan.
+  - Item aktif berwarna oranye dengan pil `primary/12` di belakang ikon. Label teks 12 px tetap ditampilkan.
+- **Desktop (≥ 768 px):** rel ikon kiri selebar 88 px: logo, FAB "Buat", lalu ubin ikon putih 44 px dengan label di bawahnya. Ubin aktif terisi `primary`.
+  - Bilah atas: judul dan tagline di kiri; chip pengguna (inisial, nama, peran, username) dan tombol "Keluar" di kanan.
+  - Konten duduk di panel `rounded-xl` berlatar `background` di atas kanvas abu hangat.
+- `BottomAction` di HP duduk di atas bilah nav. Variabel CSS `--nav-b` dan `--nav-l` di `AppFrame` mengatur jaraknya.
 
 ### Ubin angka (`StatTile`)
 Kartu putih berisi angka di kotak pastel (`sky`, `lavender`, `leaf-soft`, atau `warning-soft`) dan label 1–2 baris. Angka selalu hasil hitungan kode dari database, tidak pernah contoh atau angka palsu.
@@ -78,11 +81,18 @@ Kartu putih berisi angka di kotak pastel (`sky`, `lavender`, `leaf-soft`, atau `
 Seluruh kartu berisi pastel per jenis acara:
 - Batagak Panghulu: `lavender`.
 - Makan Bajamba: `warning-soft`.
+- Babako: `leaf-soft`.
+- Batagak Rumah: `sky`.
+
+Warna ini disimpan di `EVENT_TONE` (`src/lib/labels.ts`).
 
 Isi kartu dari atas ke bawah: chip nama acara (putih 60 %), judul, lalu meta abu-abu. Tombol ikon kecil putih di kanan bawah. Pengganti rating bintang di referensi adalah `LevelBadge` atau skor. Rating tidak boleh dibuat-buat.
 
 ### Segmented control
 Lintasan `peach` berbentuk pil. Segmen aktif adalah pil `primary` dengan teks putih, dan perpindahannya dianimasikan dengan `layoutId`.
+
+### Kartu bento
+Dipakai untuk informasi acara (halaman Pengetahuan acara dan hasil cari acara). Mengikuti gaya bento: kartu luar putih ke abu sangat muda (`BENTO`), sudut 28 px, garis putih, bayangan lebar `shadow-bento`. Isi kartu ada di panel putih yang melayang (`FLOAT`, sudut 20 px, `shadow-float`). Judul dengan ikon oranye dan deskripsi satu baris ada di bawah panel. Oranye hanya sebagai aksen: ikon, nomor tahap, tombol bulat panah, dan bayangan oranye tipis saat hover. Saat hover kartu naik 4 px (hanya bila gerak tidak dikurangi). Grid dua kolom mulai `md` (hasil cari mulai `sm`), satu kolom di mobile; kartu berisi panjang membentang dua kolom. Kelasnya di `components/guru/knowledge.tsx`.
 
 ### Kartu hero
 Latar `peach`, judul dengan kata aksen, dan `RangkiangMark` di kanan bawah sebagai pengganti maskot. Boleh berisi input dengan tombol kirim bulat oranye.

@@ -3,11 +3,12 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { BookOpenText, Eye, EyeOff, RotateCcw } from "lucide-react";
+import { BookOpenText, Check, Eye, EyeOff, Keyboard, Mic, RotateCcw } from "lucide-react";
 import { Estimate, StatusBadge } from "@/components/labels";
 import { MissingHighlight } from "@/components/missing-highlight";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
+import { Recorder, type RecordingResult } from "@/components/siswa/recorder";
 import { api } from "@/lib/client-api";
 import type { TurnScore } from "@/lib/scoring";
 import { cn } from "@/lib/utils";
@@ -36,6 +37,9 @@ export function Practice({
   const [showText, setShowText] = useState(true);
   const [input, setInput] = useState("");
   const [result, setResult] = useState<TurnScore | null>(null);
+  const [mode, setMode] = useState<"rekam" | "ketik">("rekam");
+  const [heard, setHeard] = useState<string | null>(null);
+  const [pending, setPending] = useState<RecordingResult | null>(null);
   const [best, setBest] = useState(initialBest);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -62,8 +66,21 @@ export function Practice({
     }
   }
 
+  function recorded(r: RecordingResult) {
+    if (r.result) {
+      const score = r.result.score;
+      setResult(r.result);
+      setHeard(r.transcript);
+      setBest((b) => ({ ...b, [current.id]: Math.max(b[current.id] ?? 0, score) }));
+    } else {
+      setPending(r);
+    }
+  }
+
   function next() {
     setResult(null);
+    setHeard(null);
+    setPending(null);
     setInput("");
     setIndex((i) => i + 1);
   }
@@ -107,7 +124,7 @@ export function Practice({
               {hidden ? (
                 <p className="text-[17px] text-muted-foreground italic">Ucapkan giliranmu tanpa melihat teks.</p>
               ) : (
-                <p className="text-lg leading-8">
+                <p className="text-lg leading-8 whitespace-pre-line">
                   {isMine && isCurrent && result ? <MissingHighlight text={t.text} missing={result.missing} /> : t.text}
                 </p>
               )}
@@ -124,23 +141,69 @@ export function Practice({
         </div>
       )}
 
-      {!done && mine && !result && (
+      {!done && mine && !result && !pending && (
         <div className="mt-4 flex flex-col gap-3">
-          <label className="flex flex-col gap-2">
-            <span className="font-medium">Ketik giliranmu</span>
-            <textarea
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              rows={5}
-              className="rounded-lg border-[1.5px] border-input bg-card p-3 text-[17px] leading-7"
-              autoCapitalize="sentences"
-            />
-          </label>
-          <FormError message={error ?? undefined} />
-          <Button className="w-full" onClick={check} disabled={busy || input.trim().length === 0}>
-            {busy ? "Menilai…" : "Periksa"}
-          </Button>
+          <div className="relative grid grid-cols-2 rounded-full bg-peach p-1" role="radiogroup" aria-label="Cara menjawab">
+            {([
+              ["rekam", "Rekam suara", Mic],
+              ["ketik", "Ketik", Keyboard],
+            ] as const).map(([id, label, Icon]) => (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={mode === id}
+                onClick={() => setMode(id)}
+                className={cn("relative flex min-h-11 items-center justify-center gap-2 rounded-full text-[15px] font-medium", mode === id ? "text-primary-foreground" : "text-primary")}
+              >
+                {mode === id && <motion.span layoutId="answer-mode" className="absolute inset-0 rounded-full bg-primary shadow-[0_6px_16px_-6px_rgb(201_71_14/0.6)]" transition={{ duration: 0.25 }} />}
+                <Icon className="relative size-4" aria-hidden="true" />
+                <span className="relative">{label}</span>
+              </button>
+            ))}
+          </div>
+          {mode === "rekam" ? (
+            <Recorder key={current.id} studentId={studentId} turnId={current.id} onDone={recorded} />
+          ) : (
+            <>
+              <label className="flex flex-col gap-2">
+                <span className="font-medium">Ketik giliranmu</span>
+                <textarea
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  rows={5}
+                  className="rounded-xl border-[1.5px] border-input bg-card p-3 text-[17px] leading-7"
+                  autoCapitalize="sentences"
+                />
+              </label>
+              <FormError message={error ?? undefined} />
+              <Button className="w-full" onClick={check} disabled={busy || input.trim().length === 0}>
+                {busy ? "Menilai…" : "Periksa"}
+              </Button>
+            </>
+          )}
         </div>
+      )}
+
+      {pending && !done && (
+        <motion.section initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="mt-4 rounded-2xl border bg-card p-5 shadow-soft">
+          <p className="flex items-center gap-2 font-semibold text-leaf">
+            <Check className="size-5" aria-hidden="true" /> Rekaman terkirim ke guru
+          </p>
+          <p className="mt-2 text-[15px]">
+            {pending.aiStatus === "gagal"
+              ? "AI belum bisa menyalin rekaman ini. Guru akan menilai dengan mendengarkan."
+              : "Penilaian AI belum aktif. Guru akan mendengarkan dan menilai rekamanmu."}
+          </p>
+          <div className="mt-4 flex gap-3">
+            <Button variant="outline" className="flex-1" onClick={() => setPending(null)}>
+              <RotateCcw className="size-4" aria-hidden="true" /> Rekam lagi
+            </Button>
+            <Button className="flex-1" onClick={next}>
+              Lanjut
+            </Button>
+          </div>
+        </motion.section>
       )}
 
       <AnimatePresence>
@@ -159,7 +222,13 @@ export function Practice({
               </motion.div>
               <span className="text-3xl font-semibold tabular-nums">{result.score}</span>
             </div>
-            <p className="mt-2 text-[15px]">Kesesuaian kalimatmu dengan naskah.</p>
+            <p className="mt-2 text-[15px]">Kesesuaian kalimatmu dengan naskah{heard !== null ? " (dari rekaman, dinilai AI)" : ""}.</p>
+            {heard !== null && (
+              <p className="mt-2 rounded-lg bg-muted p-3 text-[15px]">
+                <span className="block text-[13px] font-medium text-muted-foreground">Yang terdengar</span>
+                {heard || "(tidak ada ucapan terdengar)"}
+              </p>
+            )}
             {result.missing.length > 0 && (
               <p className="mt-2 text-[15px]">
                 Kata terlewat:{" "}
@@ -179,7 +248,7 @@ export function Practice({
             )}
             <Estimate />
             <div className="mt-4 flex gap-3">
-              <Button variant="outline" className="flex-1" onClick={() => setResult(null)}>
+              <Button variant="outline" className="flex-1" onClick={() => { setResult(null); setHeard(null); }}>
                 <RotateCcw className="size-4" aria-hidden="true" /> Ulangi
               </Button>
               <Button className="flex-1" onClick={next}>

@@ -2,17 +2,18 @@
 
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { Mic, Minus, Plus } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Check, Copy, Mic, Minus, Plus, RefreshCw, Users } from "lucide-react";
 import { BottomAction } from "@/components/shell";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
 import { api } from "@/lib/client-api";
-import { cn } from "@/lib/utils";
 
 type RoleLite = { id: string; name: string; speaks: boolean; required: boolean };
 type Entry = { role_id: string; count: number; reason: string };
-type Step = "jumlah" | "peran" | "nama";
+type Step = "lobby" | "peran";
+type Joined = { id: string; name: string };
+const noop = () => () => {};
 
 /** Gelembung AI dengan indikator mengetik (maks 600 ms) sebelum teks (PRD §10.2). */
 function AiBubble({ children }: { children: React.ReactNode }) {
@@ -47,17 +48,37 @@ function CountUp({ value }: { value: number }) {
   return <motion.span>{rounded}</motion.span>;
 }
 
-export function ClassSetup({ classId, roles, studentCount, plan }: { classId: string; roles: RoleLite[]; studentCount: number | null; plan: Entry[] }) {
+export function ClassSetup({
+  classId,
+  code,
+  roles,
+  joined,
+  plan,
+}: {
+  classId: string;
+  code: string;
+  roles: RoleLite[];
+  joined: Joined[];
+  plan: Entry[];
+}) {
   const router = useRouter();
-  const [step, setStep] = useState<Step>(studentCount && plan.length ? "peran" : "jumlah");
-  const [count, setCount] = useState(studentCount ?? 12);
+  const planTotal = plan.reduce((n, e) => n + e.count, 0);
+  const [step, setStep] = useState<Step>(plan.length && planTotal === joined.length ? "peran" : "lobby");
   const [entries, setEntries] = useState<Entry[]>(plan);
   const [shortfall, setShortfall] = useState<string[]>([]);
-  const [names, setNames] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  // Origin hanya ada di browser; di server tautan tampil relatif.
+  const origin = useSyncExternalStore(noop, () => window.location.origin, () => "");
   const roleOf = (id: string) => roles.find((r) => r.id === id)!;
-  const minSpeaking = roles.filter((r) => r.speaks && r.required).length;
+
+  // Daftar siswa yang bergabung diperbarui otomatis selama guru menunggu.
+  useEffect(() => {
+    if (step !== "lobby") return;
+    const t = setInterval(() => router.refresh(), 8000);
+    return () => clearInterval(t);
+  }, [step, router]);
 
   async function run(fn: () => Promise<void>) {
     setBusy(true);
@@ -73,7 +94,7 @@ export function ClassSetup({ classId, roles, studentCount, plan }: { classId: st
 
   const propose = () =>
     run(async () => {
-      const res = await api<{ entries: Entry[]; shortfall: string[] }>(`/api/classes/${classId}/role-plan`, { method: "POST", body: { studentCount: count } });
+      const res = await api<{ entries: Entry[]; shortfall: string[] }>(`/api/classes/${classId}/role-plan`, { method: "POST" });
       setEntries(res.entries);
       setShortfall(res.shortfall);
       setStep("peran");
@@ -91,51 +112,65 @@ export function ClassSetup({ classId, roles, studentCount, plan }: { classId: st
     });
   }
 
-  const savePlan = () =>
-    run(async () => {
-      await api(`/api/classes/${classId}/role-plan`, { method: "PUT", body: { entries: entries.map(({ role_id, count }) => ({ role_id, count })) } });
-      setStep("nama");
-    });
-
-  const nameList = names.split("\n").map((n) => n.trim()).filter(Boolean);
   const assign = () =>
     run(async () => {
-      await api(`/api/classes/${classId}/students`, { method: "POST", body: { names: nameList } });
+      await api(`/api/classes/${classId}/role-plan`, { method: "PUT", body: { entries: entries.map(({ role_id, count }) => ({ role_id, count })) } });
+      await api(`/api/classes/${classId}/students`, { method: "POST" });
       router.refresh();
     });
 
   const total = entries.reduce((n, e) => n + e.count, 0);
+  const link = `${origin}/siswa?kode=${code}`;
 
   return (
     <AnimatePresence mode="wait">
-      {step === "jumlah" && (
-        <motion.section key="jumlah" exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.24 }}>
-          <AiBubble>Berapa siswa yang akan dilibatkan?</AiBubble>
-          <div className="mt-8 flex items-center justify-center gap-6">
-            <Button variant="outline" size="icon" aria-label="Kurangi" onClick={() => setCount((c) => Math.max(1, c - 1))}>
-              <Minus />
-            </Button>
-            <input
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={60}
-              value={count}
-              onChange={(e) => setCount(Math.max(1, Math.min(60, Number(e.target.value) || 1)))}
-              aria-label="Jumlah siswa"
-              className="w-24 bg-transparent text-center text-5xl font-semibold"
-            />
-            <Button variant="outline" size="icon" aria-label="Tambah" onClick={() => setCount((c) => Math.min(60, c + 1))}>
-              <Plus />
+      {step === "lobby" && (
+        <motion.section key="lobby" exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.24 }}>
+          <div className="mt-6 rounded-xl bg-peach p-5">
+            <p className="text-sm font-medium text-muted-foreground">Kode kelas untuk siswa</p>
+            <p className="mt-1 font-mono text-4xl font-semibold tracking-[0.2em]">{code}</p>
+            <p className="mt-2 text-[15px]">Minta siswa membuat akun, lalu memasukkan kode ini di menu Gabung kelas.</p>
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-3"
+              onClick={async () => {
+                await navigator.clipboard.writeText(link);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
+              }}
+            >
+              {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+              {copied ? "Tersalin" : "Salin tautan gabung"}
             </Button>
           </div>
-          {count < minSpeaking * 2 && (
-            <p className="mt-4 text-center text-[15px] text-warning">Dengan {count} siswa, beberapa peran wajib harus dirangkap dan pembicara tidak punya cadangan.</p>
+
+          <div className="mt-6 flex items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 text-lg font-semibold">
+              <Users className="size-5 text-primary" aria-hidden="true" /> Sudah bergabung
+              <span className="rounded-full bg-sky px-2.5 text-[15px] tabular-nums">{joined.length}</span>
+            </h2>
+            <Button variant="ghost" size="sm" onClick={() => router.refresh()}>
+              <RefreshCw className="size-4" aria-hidden="true" /> Muat ulang
+            </Button>
+          </div>
+          {joined.length === 0 ? (
+            <p className="mt-3 rounded-xl border border-dashed bg-card p-5 text-[15px] text-muted-foreground">
+              Belum ada siswa. Daftar ini diperbarui otomatis setiap beberapa detik.
+            </p>
+          ) : (
+            <motion.ul layout className="mt-3 flex flex-wrap gap-2">
+              {joined.map((s) => (
+                <motion.li key={s.id} layout initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="rounded-full border bg-card px-3.5 py-2 text-[15px] shadow-soft">
+                  {s.name}
+                </motion.li>
+              ))}
+            </motion.ul>
           )}
           {error && <div className="mt-4"><FormError message={error} /></div>}
           <BottomAction>
-            <Button className="w-full" onClick={propose} disabled={busy}>
-              {busy ? "Menghitung…" : "Lanjut"}
+            <Button className="w-full" onClick={propose} disabled={busy || joined.length === 0}>
+              {busy ? "Menghitung…" : joined.length ? `Susun peran untuk ${joined.length} siswa` : "Menunggu siswa bergabung"}
             </Button>
           </BottomAction>
         </motion.section>
@@ -144,7 +179,7 @@ export function ClassSetup({ classId, roles, studentCount, plan }: { classId: st
       {step === "peran" && (
         <motion.section key="peran" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.24 }}>
           <AiBubble>
-            Usulan pembagian untuk <strong>{total}</strong> siswa. Ubah dengan + atau −; sisanya menjadi peserta.
+            Usulan pembagian untuk <strong>{total}</strong> siswa yang sudah bergabung. Ubah dengan + atau −; sisanya menjadi peserta.
           </AiBubble>
           {shortfall.length > 0 && (
             <p className="mt-4 rounded-lg bg-warning-soft p-3 text-[15px] text-warning">
@@ -160,7 +195,7 @@ export function ClassSetup({ classId, roles, studentCount, plan }: { classId: st
                   initial={{ opacity: 0, y: -40, rotate: -3 }}
                   animate={{ opacity: 1, y: 0, rotate: 0 }}
                   transition={{ duration: 0.5, delay: i * 0.07 }}
-                  className="flex items-center gap-3 rounded-xl border bg-card p-4"
+                  className="flex items-center gap-3 rounded-xl border bg-card p-4 shadow-soft"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-1.5 font-medium">
@@ -175,13 +210,13 @@ export function ClassSetup({ classId, roles, studentCount, plan }: { classId: st
                     </span>
                   ) : (
                     <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="icon" className="size-11" aria-label={`Kurangi ${r.name}`} onClick={() => adjust(e.role_id, -1)}>
+                      <Button variant="ghost" size="icon" aria-label={`Kurangi ${r.name}`} onClick={() => adjust(e.role_id, -1)}>
                         <Minus className="size-5" />
                       </Button>
                       <span className="w-8 text-center text-2xl font-semibold">
                         <CountUp value={e.count} />
                       </span>
-                      <Button variant="ghost" size="icon" className="size-11" aria-label={`Tambah ${r.name}`} onClick={() => adjust(e.role_id, 1)}>
+                      <Button variant="ghost" size="icon" aria-label={`Tambah ${r.name}`} onClick={() => adjust(e.role_id, 1)}>
                         <Plus className="size-5" />
                       </Button>
                     </div>
@@ -190,43 +225,13 @@ export function ClassSetup({ classId, roles, studentCount, plan }: { classId: st
               );
             })}
           </ul>
-          <button type="button" onClick={() => setStep("jumlah")} className="mt-4 min-h-11 text-[15px] font-medium text-primary underline underline-offset-2">
-            Ubah jumlah siswa
+          <button type="button" onClick={() => setStep("lobby")} className="mt-4 min-h-11 text-[15px] font-medium text-primary underline underline-offset-2">
+            Kembali ke daftar siswa
           </button>
           {error && <div className="mt-4"><FormError message={error} /></div>}
           <BottomAction>
-            <Button className="w-full" onClick={savePlan} disabled={busy}>
-              {busy ? "Menyimpan…" : "Lanjut ke nama siswa"}
-            </Button>
-          </BottomAction>
-        </motion.section>
-      )}
-
-      {step === "nama" && (
-        <motion.section key="nama" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.24 }}>
-          <AiBubble>Tempel daftar nama, satu nama per baris. Peran akan dibagi otomatis dan bisa ditukar nanti.</AiBubble>
-          <label className="mt-5 flex flex-col gap-2">
-            <span className="flex justify-between font-medium">
-              Daftar nama
-              <span className={cn("font-normal", nameList.length === total ? "text-leaf" : "text-muted-foreground")}>
-                {nameList.length}/{total} nama
-              </span>
-            </span>
-            <textarea
-              value={names}
-              onChange={(e) => setNames(e.target.value)}
-              rows={10}
-              placeholder={"Rina\nBujang\nUpiak"}
-              className="rounded-lg border-[1.5px] border-input bg-card p-4 text-[17px] leading-8"
-            />
-          </label>
-          <button type="button" onClick={() => setStep("peran")} className="mt-3 min-h-11 text-[15px] font-medium text-primary underline underline-offset-2">
-            Kembali ke peran
-          </button>
-          {error && <div className="mt-4"><FormError message={error} /></div>}
-          <BottomAction>
-            <Button className="w-full" onClick={assign} disabled={busy || nameList.length !== total}>
-              {busy ? "Membagi…" : "Bagi peran"}
+            <Button className="w-full" onClick={assign} disabled={busy}>
+              {busy ? "Membagi…" : "Bagikan peran ke siswa"}
             </Button>
           </BottomAction>
         </motion.section>

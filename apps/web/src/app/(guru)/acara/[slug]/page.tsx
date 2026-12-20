@@ -6,7 +6,7 @@ import { KnowledgeCards, MeaningCard } from "@/components/guru/knowledge";
 import { BottomAction, Shell } from "@/components/shell";
 import { buttonVariants } from "@/components/ui/button";
 import { eventKnowledge } from "@/lib/ai/knowledge";
-import { events, getEvent, sources } from "@/lib/events";
+import { events, getEvent } from "@/lib/events";
 
 export function generateStaticParams() {
   return events.map((e) => ({ slug: e.slug }));
@@ -27,7 +27,6 @@ export default async function EventPage({ params }: PageProps<"/acara/[slug]">) 
   const { slug } = await params;
   const event = getEvent(slug);
   if (!event) notFound();
-  const used = sources.filter((s) => event.sources.includes(s.id));
   return (
     <Shell back={{ href: "/", label: "Beranda" }} title="Pengetahuan acara">
       <h1 className="text-[26px] leading-tight font-semibold">{event.name}</h1>
@@ -35,7 +34,7 @@ export default async function EventPage({ params }: PageProps<"/acara/[slug]">) 
       <Suspense fallback={<MeaningCard knowledge={null} />}>
         <Meaning slug={slug} />
       </Suspense>
-      <KnowledgeCards event={event} sources={used} />
+      <KnowledgeCards event={event} />
       <BottomAction>
         <Link href={`/acara/${slug}/buat`} className={buttonVariants({ className: "w-full" })}>
           Mulai buat acara

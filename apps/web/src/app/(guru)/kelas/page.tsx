@@ -4,16 +4,16 @@ import { desc, eq, sql } from "drizzle-orm";
 import { ChevronRight } from "lucide-react";
 import { db, schema } from "@/db";
 import { Shell } from "@/components/shell";
+import { requirePageUser } from "@/lib/auth";
 import { getEvent } from "@/lib/events";
-import { classLevelLabel } from "@/lib/labels";
+import { classLevelLabel, EVENT_TONE } from "@/lib/labels";
 
 export const metadata = { title: "Acara yang sudah dibuat" };
 
-// Warna chip per jenis acara, seperti kartu kategori di referensi desain.
-const EVENT_TONE: Record<string, string> = { "makan-bajamba": "bg-warning-soft", "batagak-panghulu": "bg-lavender" };
 
 export default async function ClassesPage() {
   await connection();
+  const user = await requirePageUser("guru");
   const rows = await db
     .select({
       id: schema.classes.id,
@@ -25,6 +25,7 @@ export default async function ClassesPage() {
     })
     .from(schema.classes)
     .leftJoin(schema.students, eq(schema.students.classId, schema.classes.id))
+    .where(eq(schema.classes.teacherId, user.id))
     .groupBy(schema.classes.id)
     .orderBy(desc(schema.classes.createdAt));
   return (

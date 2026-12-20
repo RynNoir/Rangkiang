@@ -5,11 +5,12 @@ import { useState } from "react";
 import { BottomAction } from "@/components/shell";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
+import { UniqueNameFields } from "@/components/guru/unique-name";
 import { api } from "@/lib/client-api";
 import { CLASS_LEVELS, type ClassLevel } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
-/** PRD §2.3: satu layar, maksimal 3 isian. */
+/** PRD §2.3: satu layar. Isian keunikan (opsional) ditambah atas permintaan tim untuk nama acara yang unik. */
 export function CreateClassForm({ slug, eventName, simulation, levels }: { slug: string; eventName: string; simulation: boolean; levels: string[] }) {
   const router = useRouter();
   const options = CLASS_LEVELS.filter((l) => levels.includes(l.group));
@@ -17,6 +18,7 @@ export function CreateClassForm({ slug, eventName, simulation, levels }: { slug:
   const autoName = (l: ClassLevel) => `${simulation ? "Simulasi " : ""}${eventName} ${l === "sd-fase-c" ? "SD Fase C" : `Kelas ${CLASS_LEVELS.find((x) => x.id === l)!.label.replace("SMP ", "")}`}`;
   const [name, setName] = useState(autoName(level));
   const [edited, setEdited] = useState(false);
+  const [uniqueness, setUniqueness] = useState("");
   const [date, setDate] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -26,7 +28,7 @@ export function CreateClassForm({ slug, eventName, simulation, levels }: { slug:
     setBusy(true);
     setError(null);
     try {
-      const { id } = await api<{ id: string }>("/api/classes", { method: "POST", body: { eventSlug: slug, level, name, performDate: date || null } });
+      const { id } = await api<{ id: string }>("/api/classes", { method: "POST", body: { eventSlug: slug, level, name, uniqueness, performDate: date || null } });
       router.push(`/kelas/${id}`);
     } catch (err) {
       setError((err as Error).message);
@@ -58,20 +60,17 @@ export function CreateClassForm({ slug, eventName, simulation, levels }: { slug:
           ))}
         </div>
       </fieldset>
-      <label className="flex flex-col gap-2">
-        <span className="font-medium">Nama kegiatan</span>
-        <input
-          value={name}
-          onChange={(e) => {
-            setName(e.target.value);
-            setEdited(true);
-          }}
-          required
-          minLength={3}
-          maxLength={120}
-          className="min-h-13 rounded-lg border-[1.5px] border-input bg-card px-4"
-        />
-      </label>
+      <UniqueNameFields
+        eventSlug={slug}
+        level={level}
+        uniqueness={uniqueness}
+        onUniqueness={setUniqueness}
+        name={name}
+        onName={(v) => {
+          setName(v);
+          setEdited(true);
+        }}
+      />
       <label className="flex flex-col gap-2">
         <span className="font-medium">
           Tanggal tampil <span className="font-normal text-muted-foreground">(opsional)</span>

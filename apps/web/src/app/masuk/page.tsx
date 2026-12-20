@@ -1,14 +1,11 @@
-import { JoinForm } from "@/components/siswa/join-form";
-import { Shell } from "@/components/shell";
+import { AuthForm, AuthScreen } from "@/components/auth-form";
 
-export const metadata = { title: "Masuk siswa" };
+export const metadata = { title: "Masuk" };
 
-export default function JoinPage() {
+export default function LoginPage() {
   return (
-    <Shell back={{ href: "/", label: "Beranda" }}>
-      <h1 className="text-[26px] leading-tight font-semibold">Masuk dengan kode kelas</h1>
-      <p className="mt-1 text-muted-foreground">Minta kode 6 huruf dari gurumu.</p>
-      <JoinForm />
-    </Shell>
+    <AuthScreen title="Masuk" subtitle="Untuk guru dan siswa.">
+      <AuthForm mode="masuk" />
+    </AuthScreen>
   );
 }

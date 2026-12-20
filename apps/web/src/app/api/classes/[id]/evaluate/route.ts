@@ -1,13 +1,14 @@
 import { sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { evaluateStudent } from "@/lib/ai/evaluate";
+import { requireUser } from "@/lib/auth";
 import { classReports } from "@/lib/classes";
 import { handle, ok } from "@/lib/http";
 
 /** Evaluasi AI per siswa (PRD §2.8). Nilai guru yang sudah ada tidak disentuh. */
 export const POST = handle(async (_req: Request, ctx: RouteContext<"/api/classes/[id]/evaluate">) => {
   const { id } = await ctx.params;
-  const { reports } = await classReports(id);
+  const { reports } = await classReports(id, (await requireUser("guru")).id);
   const names = reports.map((r) => r.student.name);
   let ai = 0;
   for (const r of reports) {

@@ -1,10 +1,13 @@
 import { connection } from "next/server";
+import { desc, eq } from "drizzle-orm";
+import { db, schema } from "@/db";
 import { notFound } from "next/navigation";
 import { GradeForm } from "@/components/guru/grade-form";
 import { Estimate, LevelBadge } from "@/components/labels";
 import { MissingHighlight } from "@/components/missing-highlight";
 import { ScoreRing } from "@/components/score-ring";
 import { Shell } from "@/components/shell";
+import { requirePageUser } from "@/lib/auth";
 import { classReports } from "@/lib/classes";
 import { HttpError } from "@/lib/http";
 
@@ -12,7 +15,8 @@ import { HttpError } from "@/lib/http";
 export default async function StudentReportPage({ params }: PageProps<"/kelas/[id]/siswa/[studentId]">) {
   await connection();
   const { id, studentId } = await params;
-  const data = await classReports(id).catch((e) => {
+  const user = await requirePageUser("guru");
+  const data = await classReports(id, user.id).catch((e) => {
     if (e instanceof HttpError && e.code === "NOT_FOUND") notFound();
     throw e;
   });
@@ -85,7 +89,7 @@ export default async function StudentReportPage({ params }: PageProps<"/kelas/[i
                   </span>
                   <span className="tabular-nums text-muted-foreground">{t.best === null ? "belum dicoba" : `skor terbaik ${t.best} · ${t.attempts}×`}</span>
                 </div>
-                <p className="mt-1 text-[15px] leading-7">
+                <p className="mt-1 text-[15px] leading-7 whitespace-pre-line">
                   <MissingHighlight text={t.text} missing={t.best === null ? [] : t.missing} />
                 </p>
               </li>
@@ -94,11 +98,45 @@ export default async function StudentReportPage({ params }: PageProps<"/kelas/[i
         </section>
       )}
 
+      <Recordings studentId={studentId} turns={r.turns.map((t) => t.turn_id)} />
+
       <GradeForm
         studentId={studentId}
         suggested={r.suggested_grade}
         initial={{ grade: ev?.teacherGrade ?? null, note: ev?.teacherNote ?? "", approvedAt: ev?.approvedAt ? new Date(ev.approvedAt).toISOString() : null }}
       />
     </Shell>
+  );
+}
+
+/** Rekaman siswa ini untuk didengar guru; skor AI hanya perkiraan, nilai akhir di form di bawah. */
+async function Recordings({ studentId, turns }: { studentId: string; turns: string[] }) {
+  const rows = await db
+    .select({ id: schema.recordings.id, turnId: schema.recordings.turnId, score: schema.recordings.score, transcript: schema.recordings.transcript, aiStatus: schema.recordings.aiStatus, createdAt: schema.recordings.createdAt })
+    .from(schema.recordings)
+    .where(eq(schema.recordings.studentId, studentId))
+    .orderBy(desc(schema.recordings.createdAt))
+    .limit(20);
+  if (!rows.length) return null;
+  return (
+    <section className="mt-5 rounded-xl border bg-card p-5 shadow-soft">
+      <h2 className="text-lg font-semibold">Rekaman suara</h2>
+      <p className="text-[13px] text-muted-foreground">Dengarkan sebelum menetapkan nilai. Skor AI = kesesuaian kalimat dari salinan rekaman.</p>
+      <ul className="mt-3 flex flex-col gap-4">
+        {rows.map((x) => (
+          <li key={x.id} className="flex flex-col gap-1.5 border-t pt-3 first:border-0 first:pt-0">
+            <p className="flex justify-between text-sm">
+              <span className="font-medium">Giliran {turns.indexOf(x.turnId) + 1 || "?"}</span>
+              <span className="text-muted-foreground tabular-nums">
+                {x.aiStatus === "dinilai" ? `skor AI ${x.score}` : x.aiStatus === "gagal" ? "AI gagal menyalin" : "perlu didengar"} ·{" "}
+                {x.createdAt.toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+              </span>
+            </p>
+            <audio controls preload="none" src={`/api/recordings/${x.id}`} className="w-full" />
+            {x.transcript && <p className="rounded-lg bg-muted p-2.5 text-[14px]">{x.transcript}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
