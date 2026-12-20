@@ -126,8 +126,8 @@ export function ClassSetup({
     <AnimatePresence mode="wait">
       {step === "lobby" && (
         <motion.section key="lobby" exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.24 }}>
-          <div className="mt-6 rounded-xl bg-peach p-5">
-            <p className="text-sm font-medium text-muted-foreground">Kode kelas untuk siswa</p>
+          <div className="hero-card mt-6 p-5">
+            <p className="text-sm font-medium">Kode kelas untuk siswa</p>
             <p className="mt-1 font-mono text-4xl font-semibold tracking-[0.2em]">{code}</p>
             <p className="mt-2 text-[15px]">Minta siswa membuat akun, lalu memasukkan kode ini di menu Gabung kelas.</p>
             <Button

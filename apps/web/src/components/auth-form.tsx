@@ -135,31 +135,35 @@ export function AuthForm({ mode }: { mode: "masuk" | "daftar" }) {
 /** Tata letak halaman masuk/daftar: panel peach dengan alur singkat (desktop) dan kartu form. */
 export function AuthScreen({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
   return (
-    <main className="grid min-h-dvh md:grid-cols-[1.1fr_1fr]">
-      <section className="relative hidden flex-col justify-between overflow-hidden bg-peach p-10 md:flex">
-        <p className="flex items-center gap-2 text-lg font-semibold">
-          <RangkiangMark className="h-9 w-7" /> Rangkiang
+    <main className="min-h-dvh md:grid md:grid-cols-2 md:gap-6 md:p-4">
+      {/* Kartu utama: ringkas di HP, setinggi layar dan menempel saat digulir di desktop. */}
+      <section className="hero-card m-3 flex flex-col p-6 md:sticky md:top-4 md:m-0 md:h-[calc(100dvh-2rem)] md:self-start md:items-center md:justify-center md:p-12">
+        <p className="flex items-center gap-2 text-lg font-semibold md:absolute md:top-10 md:left-12">
+          <RangkiangMark className="h-9 w-7 [--primary:#ffffff]" /> Rangkiang
         </p>
-        <div className="max-w-md">
-          <h2 className="text-[32px] leading-tight font-semibold">
-            Siapkan acara <span className="text-primary">adat</span> bersama kelasmu
+        <div
+          aria-hidden="true"
+          className="absolute top-8 right-8 hidden size-32 place-items-center rounded-full bg-white/15 shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] md:grid"
+        >
+          <RangkiangMark className="h-24 w-16 [--primary:#ffffff]" />
+        </div>
+        <div className="mt-4 max-w-md md:mt-0 md:text-center">
+          <h2 className="text-[24px] leading-tight font-semibold md:text-[34px]">
+            Siapkan acara <span className="rounded-md bg-white box-decoration-clone px-1.5 text-primary">adat</span> bersama kelasmu
           </h2>
-          <ol className="mt-6 flex flex-col gap-3 text-[15px]">
+          <p className="mt-2 text-[15px] md:hidden">Latihan kato sambah untuk guru dan siswa.</p>
+          <ol className="mt-8 hidden w-fit flex-col gap-4 text-left text-[15px] md:mx-auto md:flex">
             {["Guru membuat acara dan membagikan kode kelas.", "Siswa membuat akun, lalu bergabung dengan kode.", "Guru membagi peran; siswa berlatih dan mengirim rekaman.", "AI memberi skor awal, guru menetapkan nilai akhir."].map((t, i) => (
-              <li key={t} className="flex gap-3">
+              <li key={t} className="flex items-start gap-3">
                 <span className="grid size-7 shrink-0 place-items-center rounded-full bg-card text-sm font-semibold text-primary shadow-soft">{i + 1}</span>
-                {t}
+                <span className="pt-0.5">{t}</span>
               </li>
             ))}
           </ol>
         </div>
-        <RangkiangMark className="absolute -right-6 -bottom-6 h-56 w-40 opacity-90" />
       </section>
-      <section className="flex items-center justify-center px-5 py-10">
-        <div className="w-full max-w-sm">
-          <p className="mb-8 flex items-center gap-2 font-semibold md:hidden">
-            <RangkiangMark className="h-8 w-6" /> Rangkiang
-          </p>
+      <section className="flex justify-center px-3 pb-10 md:items-center md:px-0 md:py-6">
+        <div className="w-full max-w-md rounded-[28px] border border-white bg-card p-6 shadow-bento md:p-10">
           <h1 className="text-[26px] leading-tight font-semibold">{title}</h1>
           <p className="mt-1 mb-6 text-muted-foreground">{subtitle}</p>
           {children}

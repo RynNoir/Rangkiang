@@ -11,13 +11,13 @@ import { StatTile } from "@/components/stat-tile";
 export default function Home() {
   return (
     <Shell>
-      <section className="relative overflow-hidden rounded-xl bg-peach p-5 pr-24">
-        <p className="text-sm font-medium text-muted-foreground">Dasbor guru</p>
+      <section className="hero-card p-5 pr-24">
+        <p className="text-sm font-medium">Dasbor guru</p>
         <h1 className="mt-1 text-[24px] leading-tight font-semibold">
-          Siapkan acara <span className="text-primary">adat</span> untuk kelasmu
+          Siapkan acara <span className="rounded-md bg-white box-decoration-clone px-1.5 text-primary">adat</span> untuk kelasmu
         </h1>
         <p className="mt-2 text-[15px]">Tulis acara yang ingin dibuat, bagi peran, lalu pantau latihan kato sambah siswa.</p>
-        <RangkiangMark className="absolute right-3 -bottom-2 h-28 w-20" />
+        <RangkiangMark className="absolute right-3 -bottom-2 h-28 w-20 [--primary:#ffffff]" />
       </section>
 
       <Suspense fallback={<SummarySkeleton />}>
