@@ -7,6 +7,7 @@ import { ROLE_ABOUT } from "@/lib/labels";
 import { Shell } from "@/components/shell";
 import { Practice } from "@/components/siswa/practice";
 import { requirePageUser } from "@/lib/auth";
+import { turnNote } from "@/lib/events";
 import { hasRole, loadMembership, toAttemptRow, toStudentRow } from "@/lib/classes";
 import { HttpError } from "@/lib/http";
 import { studentReport, unitForRole } from "@/lib/readiness";
@@ -104,7 +105,7 @@ export default async function MyRole({ params }: PageProps<"/siswa/kelas/[studen
             studentId={student.id}
             roleId={role.id}
             otherRoleName={otherRole.name}
-            turns={unit.turns.map((t) => ({ id: t.id, role_id: t.role_id, speaker_label: t.speaker_label, text: t.text, note: t.note }))}
+            turns={unit.turns.map((t) => ({ id: t.id, role_id: t.role_id, speaker_label: t.speaker_label, text: t.text, note: t.note, ...turnNote(t) }))}
             best={Object.fromEntries(report.turns.map((t) => [t.turn_id, t.best]))}
           />
           {recordings.length > 0 && (

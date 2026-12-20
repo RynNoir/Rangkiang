@@ -4,16 +4,17 @@ import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BookOpenText, Check, Eye, EyeOff, Keyboard, Mic, RotateCcw } from "lucide-react";
-import { Estimate, StatusBadge } from "@/components/labels";
+import { Estimate, StatusBadge, TurnNoteView } from "@/components/labels";
 import { MissingHighlight } from "@/components/missing-highlight";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
 import { Recorder, type RecordingResult } from "@/components/siswa/recorder";
 import { api } from "@/lib/client-api";
+import type { TurnNote } from "@/lib/events";
 import type { TurnScore } from "@/lib/scoring";
 import { cn } from "@/lib/utils";
 
-type T = { id: string; role_id: string; speaker_label: string; text: string; note: string | null };
+type T = { id: string; role_id: string; speaker_label: string; text: string; note: string | null } & TurnNote;
 
 /**
  * Main peran berteks (PRD §7, disederhanakan): pihak lawan selalu diambil dari naskah, siswa mengetik gilirannya,
@@ -124,9 +125,12 @@ export function Practice({
               {hidden ? (
                 <p className="text-[17px] text-muted-foreground italic">Ucapkan giliranmu tanpa melihat teks.</p>
               ) : (
-                <p className="text-lg leading-8 whitespace-pre-line">
-                  {isMine && isCurrent && result ? <MissingHighlight text={t.text} missing={result.missing} /> : t.text}
-                </p>
+                <>
+                  <p className="text-lg leading-8 whitespace-pre-line">
+                    {isMine && isCurrent && result ? <MissingHighlight text={t.text} missing={result.missing} /> : t.text}
+                  </p>
+                  <TurnNoteView note={t} />
+                </>
               )}
             </motion.li>
           );
