@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { ClassDashboard } from "@/components/guru/dashboard";
 import { ClassSetup } from "@/components/guru/setup";
+import { ClassNameEditor } from "@/components/guru/unique-name";
 import { Shell } from "@/components/shell";
 import { requirePageUser } from "@/lib/auth";
 import { classReports, hasRole, loadClass } from "@/lib/classes";
@@ -23,8 +24,8 @@ export default async function ClassPage({ params }: PageProps<"/kelas/[id]">) {
   if (!students.some(hasRole)) {
     return (
       <Shell back={{ href: `/acara/${event.slug}`, label: event.name }} title="Buat acara">
-        <h1 className="text-[22px] leading-tight font-semibold">{cls.name}</h1>
-        <p className="text-[15px] text-muted-foreground">{subtitle}</p>
+        <ClassNameEditor classId={cls.id} eventSlug={event.slug} level={cls.level} name={cls.name} uniqueness={cls.uniqueness} />
+        <p className="mt-1 text-[15px] text-muted-foreground">{subtitle}</p>
         <ClassSetup
           classId={cls.id}
           code={cls.code}
@@ -39,8 +40,8 @@ export default async function ClassPage({ params }: PageProps<"/kelas/[id]">) {
   const data = await classReports(id, user.id);
   return (
     <Shell back={{ href: "/kelas", label: "Acara" }} title="Kesiapan" wide>
-      <h1 className="text-[22px] leading-tight font-semibold">{cls.name}</h1>
-      <p className="text-[15px] text-muted-foreground">{subtitle}</p>
+      <ClassNameEditor classId={cls.id} eventSlug={event.slug} level={cls.level} name={cls.name} uniqueness={cls.uniqueness} />
+      <p className="mt-1 text-[15px] text-muted-foreground">{subtitle}</p>
       <ClassDashboard
         classId={cls.id}
         code={cls.code}

@@ -15,6 +15,13 @@
       "when": 1797696480095,
       "tag": "0001_accounts_recordings",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797726288368,
+      "tag": "0002_class_uniqueness",
+      "breakpoints": true
     }
   ]
 }

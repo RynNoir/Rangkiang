@@ -9,6 +9,7 @@ const body = z.object({
   eventSlug: z.string(),
   level: z.enum(["sd-fase-c", "smp-7", "smp-8", "smp-9"]),
   name: z.string().trim().min(3).max(120),
+  uniqueness: z.string().trim().max(300).optional(),
   performDate: z.iso.date().nullable().optional(),
 });
 
@@ -23,7 +24,7 @@ export const POST = handle(async (req: Request) => {
   for (let i = 0; i < 5; i++) {
     const [row] = await db
       .insert(schema.classes)
-      .values({ teacherId: user.id, eventSlug: event.slug, name: input.name, level: input.level, performDate: input.performDate ?? null, code: newClassCode() })
+      .values({ teacherId: user.id, eventSlug: event.slug, name: input.name, uniqueness: input.uniqueness || null, level: input.level, performDate: input.performDate ?? null, code: newClassCode() })
       .onConflictDoNothing({ target: schema.classes.code })
       .returning({ id: schema.classes.id, code: schema.classes.code });
     if (row) return ok(row, 201);

@@ -33,6 +33,8 @@ export const classes = pgTable("classes", {
   teacherId: uuid("teacher_id").references(() => users.id, { onDelete: "cascade" }),
   eventSlug: text("event_slug").notNull(),
   name: text("name").notNull(),
+  /** Keunikan acara versi guru (bebas, opsional); dipakai AI untuk mengusulkan nama. */
+  uniqueness: text("uniqueness"),
   level: text("level").notNull(),
   performDate: date("perform_date"),
   studentCount: integer("student_count"),
