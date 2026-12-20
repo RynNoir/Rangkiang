@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 const { rateLimit } = await import("./rate-limit");
 const { keywordMatch } = await import("./ai/event-match");
-const { templateName, checkName } = await import("./ai/event-name");
+const { templateNames, checkName, ideasFor } = await import("./ai/event-name");
 
 describe("rateLimit", () => {
   it("menolak setelah batas, lalu buka lagi setelah jendela lewat", () => {
@@ -27,12 +27,20 @@ describe("keywordMatch (tanpa AI)", () => {
 });
 
 describe("nama acara unik", () => {
-  const bajamba = { event: { name: "Makan Bajamba", tagline: "Makan bersama dalam alek.", simulation: false }, levelLabel: "SMP VIII", uniqueness: "syukuran panen padi kelas 8, digabung pentas seni" };
-  const panghulu = { event: { name: "Batagak Panghulu", tagline: "Simulasi.", simulation: true }, levelLabel: "SMP IX", uniqueness: "" };
+  const bajamba = { event: { slug: "makan-bajamba", name: "Makan Bajamba", tagline: "Makan bersama dalam alek.", simulation: false }, levelLabel: "SMP VIII", uniqueness: "syukuran panen padi kelas 8, digabung pentas seni" };
+  const panghulu = { event: { slug: "batagak-panghulu", name: "Batagak Panghulu", tagline: "Simulasi.", simulation: true }, levelLabel: "SMP IX", uniqueness: "" };
 
-  it("templat memakai nama acara, jenjang, dan potongan keunikan", () => {
-    expect(templateName(bajamba)).toBe("Makan Bajamba SMP VIII: Syukuran panen padi kelas 8");
-    expect(templateName(panghulu)).toBe("Simulasi Batagak Panghulu SMP IX");
+  it("templat memberi dua nama berbeda dari nama acara, jenjang, dan keunikan", () => {
+    expect(templateNames(bajamba)).toEqual(["Makan Bajamba SMP VIII: Syukuran panen padi kelas 8", "Makan Bajamba Bertema Syukuran panen padi kelas 8"]);
+    expect(templateNames(panghulu)).toEqual(["Simulasi Batagak Panghulu SMP IX", "Gelar Simulasi Batagak Panghulu SMP IX"]);
+  });
+
+  it("setiap acara punya referensi nama dari internet beserta tautannya", () => {
+    for (const slug of ["makan-bajamba", "batagak-panghulu", "babako", "batagak-rumah"]) {
+      const refs = ideasFor(slug);
+      expect(refs.length).toBeGreaterThan(0);
+      refs.forEach((r) => expect(r.url).toMatch(/^https:\/\//));
+    }
   });
 
   it("nama AI wajib memuat nama acara dan tidak menambah angka", () => {
