@@ -12,8 +12,7 @@
     "test": "vitest run",
     "check:data": "tsx scripts/check-data.ts",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
-    "db:seed": "tsx --env-file-if-exists=.env.local src/db/seed.ts"
+    "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",
