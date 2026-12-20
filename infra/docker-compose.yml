@@ -1,20 +1,21 @@
-# Database lokal untuk development. Satu instance, dua schema: app (BE) dan knowledge (AI).
-name: pasambahan
+# Database lokal untuk development Rangkiang (PRD §6.1). Skema dikelola Drizzle di apps/web.
+#   docker compose -f infra/docker-compose.yml up -d --wait
+name: rangkiang
 
 services:
   postgres:
-    image: pgvector/pgvector:pg17
+    image: postgres:17-alpine
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-pasambahan}
-      POSTGRES_USER: ${POSTGRES_USER:-pasambahan}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pasambahan}
+      POSTGRES_DB: ${POSTGRES_DB:-rangkiang}
+      POSTGRES_USER: ${POSTGRES_USER:-rangkiang}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rangkiang}
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      # Lewat TCP: server sementara saat inisialisasi hanya membuka socket, jadi belum dianggap sehat.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 3s
       retries: 10

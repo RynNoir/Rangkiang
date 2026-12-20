@@ -1,0 +1,59 @@
+{
+ "url": "https://min.wikisource.org/wiki/Buku:Tuntunan_Alur_Persembahan_dan_Pidato_Adat_Minangkabau.pdf",
+ "pages": {
+  "13": {
+   "page": "11",
+   "text": "paran, tagak saedaran: Sapanjang parmintaan Dt. nan katangah, pintak buliah, kandak balaku Sabuah kato lah dipakatokan, labiah bak mangunyah siriah jo pirang. Itulah bana diantarkan kapado Dt.\nSipangka  : Sampai Dt. ?\nKok hilia lah sarangkuah dayuang, mudiak lah satimbang galah, nan kito ba-apo Dt.\nSialek    : Babateh.\n\n\n2. ALUR MINUM - MAKAN\n\nSipangka  : Dr. Maruhun\n\nSialek    : Dt. Nagari Basa\n\n\nSipangka  : Dt. Nagari Basa, sambah tibo bakeh Dt.\nSambah manyambah dipulangkan kapado Allah. kato sajo dipakatokan. Ma-agak dihari nan sahari nangko, janjang batingkek, bandua batapuak, duduak sahamparan, tagak saedaran.\nManimbang sapanjang adat, mangaji sapanjang alur, alah ciek jo duo, duo jo tigo banamo basalasai. Pun ba-ato hanyo lai, manantang jamba nan ba-atap, kumbuak nan ba-atua, supayo nak mintak diparenai. Sakian sambah tibo bakeh Datuak\nSialek    : Sampai Dt. ?\nApolah nan manjadi buah panitahan Dt. cako. Ma-agak-i rundingan Dt. nan katangah, sunat kato dek baulang, pasa jalan dek batampuah panitahan Dt. nan kahambo ulang.\nma-agak dihari nan dahulu, disiriah nan bacabiak."
+  },
+  "14": {
+   "page": "12",
+   "text": "dipinang nan bagatok, kabadapan karib jo kabiah ipar jo bisan, korong jo kampuang, nak mahadiri pakarajaan nangko. Adopun dihari nan sahari nangko, janjang batingkek, bandua batapuak, duduak sahamparan, tagak saedaran. Manimbang sapanjang adat, mangaji sapanjang alur, alah ciek jo duo, duo jo tigo, alah banamo basalasai Limbak nan dari pado itu, tumbuah nan bak banyiah, tabik nan bak padi, tabik disilang nan bapangka, karakok nan bajunjuang, pakarajaan nan bapangka, jamba nan ba-atap, kumbuak nan ba-atua, Yo bana nak mintak diparenai.\nKan baitu bana jinih buah panitahan Dt. ?\nSipangka  : Iyo bana Dt. !\nSialek    : Yo ma Dt.\nSapanjang buah panitahan Dt. nan katangah, alah dalam adat nan bapakai, dalam cupak nan baisi, dalam ragi nan takambang.\nTapi sungguahpun baitu, lamak siriah lega carano, lamak kato lega bunyi, lamak lauak dek pamasak, elok kato jo mupakat, buruak kato diluanyo, hambo bao kato jo mupakat, jo nan duduak samo sahamparan, tagak samo saedaran, Saba Dt. jo panitahan, Laikoh dikanduang adat, dilingka pusako, nan baitu Dt. ?\nItulah bana nan hambo antarkan bakeh Dt. !\nSipangka   : Sampai Dt. ?\nSapanjang buah panitahan Dt. bakeh hambo, sapanjang buah panitahan hambo nan katangah, alahkoh dalam cupak nan baisi, dalam adat nan bapakai, dibao kato jo mupakat.\nKan baitu bana buah panitahan Dt. ?\nSialek     : Iyo bana."
+  },
+  "15": {
+   "page": "13",
+   "text": "Sipangka : Tibonyo lah dalam adat nan bapakai, kato kadibao jo mupakat, Dt.\nSialek   : Nan kato lah dalam adat lamo pusako usang. kato kahambo bao jo mupakat, saba mananti malah Dt.\nSipangka : Hambo mananti sa-kiro2.\nDt. Nagari Basa membawa kata mupakat dan kemudian mengembalikan rundingan kepada Dt. Maruhun.\nSialek   : Yo ma Dt.\nDihari nan cako Dt. saba jo panitahan, hambo mambao kato mupakat, jo nan duduak sahamparan, tagak samo saedaran. Picak nan satapiak, bulek nan sagiliang, adat nan sapakai, sapanjang parmintaan Dt. nan katangah, tibonyo lah dalam adat nan papakai, dalam cupak nan baisi, pintak buliah, kandak balaku.\nItu bana nan hambo antarkan bakeh Dt.\nSipangka : Sampai Dt. ?\nMa-agak-i rundingan Dt. nan katangah, nan baukua, nan bajangko, nan babarih nan babalabeh, sabarih tidak namuah hilang, satitiak tidak namuah lipua. Sabuah pintak buliah, kandak balaku, tinggi hambo anjuang, gadang hambo\namba. Itulah kato nan diantarkan bakeh Dt.\nSialek   : Sampai Dt. ?\nKok hilia lah sarangkuah dayuang, mudiak lah satimbang galah, nan kito ba-apo Dt. ?\nSipangka : Nan kito baparantian."
+  }
+ },
+ "scan_url": "https://commons.wikimedia.org/wiki/File:Tuntunan_Alur_Persembahan_dan_Pidato_Adat_Minangkabau.pdf",
+ "checked_against_scan": {
+  "date": "2026-12-19",
+  "method": "Setiap giliran dibandingkan baris demi baris dengan pindaian halaman (150 dpi). Dilakukan dengan bantuan AI; perlu dicek ulang manusia.",
+  "pages": [
+   "13",
+   "14",
+   "15"
+  ]
+ },
+ "corrections": [
+  {
+   "pdf_page": "13",
+   "transcription": "bandua bata... puak",
+   "scan": "bandua batapuak",
+   "reason": "Di pindaian kata ini terpenggal di akhir baris (“bata..” / “puak”)."
+  },
+  {
+   "pdf_page": "13",
+   "transcription": "Sakian sambah tibo bakehDatuak",
+   "scan": "Sakian sambah tibo bakeh Datuak",
+   "reason": "Di pindaian “Datuak” ada di baris baru; spasi hilang di transkripsi."
+  },
+  {
+   "pdf_page": "14",
+   "transcription": "hamto bao kato jo mupakat",
+   "scan": "hambo bao kato jo mupakat",
+   "reason": "Pindaian: “ham-/bo bao”. Transkripsi salah baca."
+  },
+  {
+   "pdf_page": "14",
+   "transcription": "Saba Dt. jo panitahan Laikoh",
+   "scan": "Saba Dt. jo panitahan, Laikoh",
+   "reason": "Pindaian memuat koma sesudah “panitahan”."
+  },
+  {
+   "pdf_page": "15",
+   "transcription": "tinggi hambo anjuang. gadang hambo",
+   "scan": "tinggi hambo anjuang, gadang hambo",
+   "reason": "Pindaian memuat koma, bukan titik."
+  }
+ ]
+}

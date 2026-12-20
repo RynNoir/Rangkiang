@@ -6,6 +6,5 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],
-    env: { NEXT_PUBLIC_API_MOCK: "true" },
   },
 });

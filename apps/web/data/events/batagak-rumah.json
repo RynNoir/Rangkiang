@@ -1,0 +1,581 @@
+{
+  "slug": "batagak-rumah",
+  "name": "Batagak Rumah",
+  "simulation": false,
+  "region": "Minangkabau (sumber tidak menyebut nagari)",
+  "levels": [
+    "sd-fase-c",
+    "smp"
+  ],
+  "tagline": "Menegakkan rumah baru, ditutup dengan sambah mengajak tamu pindah ke rumah.",
+  "sources": [
+    "pedoman-parsambahan"
+  ],
+  "meaning_notes": [
+    {
+      "text": "Sebelum menyambah, sipangkalan lebih dahulu menyapa penghulu, alim ulama, imam, khatib, kadi, dan guru yang hadir.",
+      "source_id": "pedoman-parsambahan",
+      "ref": "hlm. 22",
+      "quote": "Sabalun akan manjambah labiah dahnlu Saidi Pakiah ma-anggok pangulu andiko atau Alim Ulama"
+    },
+    {
+      "text": "Setelah tiang ditegakkan, tuan rumah meminta ninik mamak dan guru pindah duduk ke rumah sebelah (rumah baru).",
+      "source_id": "pedoman-parsambahan",
+      "ref": "hlm. 22",
+      "quote": "mintak maringankan kaki karumah nan disabalah"
+    },
+    {
+      "text": "Sialek tidak langsung menerima: kata dibawa ke mufakat orang yang hadir, secara singkat, baru kemudian tamu pindah.",
+      "source_id": "pedoman-parsambahan",
+      "ref": "hlm. 23",
+      "quote": "Barulah Sutan Bagindo mambao mupakaik kapado urang nan hadia dalam upatjaro managakkan rumah"
+    }
+  ],
+  "stages": [
+    {
+      "id": "sapaan",
+      "name": "Menyapa yang hadir",
+      "description": "Sipangkalan menyapa penghulu, alim ulama, dan guru satu per satu sebelum menyambah.",
+      "speakers": [
+        "juru-sambah-pangka"
+      ],
+      "confirmed": true,
+      "source_id": "pedoman-parsambahan",
+      "ref": "hlm. 22",
+      "quote": "Sambah kapado Injiak Datuak Rangkajo Basa!"
+    },
+    {
+      "id": "pasambahan",
+      "name": "Sambah mangisakan duduak",
+      "description": "Sipangkalan menyampaikan bahwa tiang sudah tegak dan meminta tamu pindah ke rumah sebelah; sialek menegaskan.",
+      "speakers": [
+        "juru-sambah-pangka",
+        "juru-sambah-alek"
+      ],
+      "confirmed": true,
+      "source_id": "pedoman-parsambahan",
+      "ref": "hlm. 22",
+      "quote": "ijo handak mangisakan duduak, dari nan bapaneh ka nan balinduang"
+    },
+    {
+      "id": "mupakaik",
+      "name": "Mufakat lalu pindah",
+      "description": "Sialek membawa kata ke mufakat, lalu tamu pindah ke rumah sebelah.",
+      "speakers": [
+        "juru-sambah-alek"
+      ],
+      "confirmed": true,
+      "source_id": "pedoman-parsambahan",
+      "ref": "hlm. 23",
+      "quote": "Kamudian baru sialek karumah nan disabalah itu."
+    }
+  ],
+  "roles": [
+    {
+      "id": "juru-sambah-pangka",
+      "name": "Juru sambah sipangkalan",
+      "task": "Mewakili tuan rumah: menyapa yang hadir dan menyambah.",
+      "speaks": true,
+      "required": true,
+      "min": 1,
+      "backup": true,
+      "confirmed": true,
+      "source_id": "pedoman-parsambahan",
+      "ref": "hlm. 22",
+      "quote": "Saidi Pakiah: sipangkalan",
+      "note": "Di sumber diperankan oleh “Saidi Pakiah”."
+    },
+    {
+      "id": "juru-sambah-alek",
+      "name": "Juru sambah sialek (djamu)",
+      "task": "Mewakili tamu: menjawab sambah dan membawa ke mufakat.",
+      "speaks": true,
+      "required": true,
+      "min": 1,
+      "backup": true,
+      "confirmed": true,
+      "source_id": "pedoman-parsambahan",
+      "ref": "hlm. 22",
+      "quote": "Sutan Bagindo: sialek (djamu).",
+      "note": "Di sumber diperankan oleh “Sutan Bagindo”."
+    },
+    {
+      "id": "niniak-mamak",
+      "name": "Niniak mamak, alim ulama, dan guru",
+      "task": "Hadir sebagai tamu yang disapa dan bermufakat.",
+      "speaks": false,
+      "required": true,
+      "min": 1,
+      "backup": false,
+      "confirmed": true,
+      "source_id": "pedoman-parsambahan",
+      "ref": "hlm. 22",
+      "quote": "Itulah supajo niniak djo mamak, sarato guru2"
+    }
+  ],
+  "items": [
+    {
+      "id": "tunggak",
+      "name": "Tunggak (tiang rumah)",
+      "description": "Tiang yang sudah ditegakkan; menjadi alasan sambah.",
+      "confirmed": true,
+      "source_id": "pedoman-parsambahan",
+      "ref": "hlm. 22",
+      "quote": "tunggak nan rabah alah tatagak"
+    },
+    {
+      "id": "rasuak-palantja",
+      "name": "Rasuak dan palantja",
+      "description": "Kayu rangka rumah yang disebut sudah diatur.",
+      "confirmed": true,
+      "source_id": "pedoman-parsambahan",
+      "ref": "hlm. 22",
+      "quote": "rasuak djo palantja alah diatua"
+    }
+  ],
+  "units": [
+    {
+      "id": "br-mangisakan-duduak",
+      "name": "Sambah mangisakan duduak",
+      "stage_id": "pasambahan",
+      "status": "ready",
+      "demo": true,
+      "roles": [
+        "juru-sambah-pangka",
+        "juru-sambah-alek"
+      ],
+      "source_id": "pedoman-parsambahan",
+      "region": "Minangkabau (sumber tidak menyebut nagari)",
+      "note": "Dipotong dari “4. Parsambahan Batagak Rumah”, hlm. 22–23. Sapaan pembuka (tiga nama) tidak dijadikan giliran.",
+      "turns": [
+        {
+          "id": "br-mangisakan-duduak-01",
+          "role_id": "juru-sambah-pangka",
+          "speaker_label": "Saidi Pakiah (sipangkalan)",
+          "text": "Sutan Bagindo, panitahan ditibokan. kapado Sutan!",
+          "text_normalized": null,
+          "meaning_id": null,
+          "meaning_origin": null,
+          "keywords": [],
+          "core": false,
+          "source_id": "pedoman-parsambahan",
+          "page": "22",
+          "pdf_page": "47",
+          "url": "https://min.wikisource.org/wiki/Halaman:Pedoman_Parsambahan_dan_Pidato_Adat_Minangkabau.pdf/47",
+          "region": "Minangkabau (sumber tidak menyebut nagari)",
+          "incomplete": false,
+          "role_confirmed": true,
+          "note": null
+        },
+        {
+          "id": "br-mangisakan-duduak-02",
+          "role_id": "juru-sambah-alek",
+          "speaker_label": "Sutan Bagindo (sialek)",
+          "text": "Manitahlah",
+          "text_normalized": null,
+          "meaning_id": null,
+          "meaning_origin": null,
+          "keywords": [],
+          "core": false,
+          "source_id": "pedoman-parsambahan",
+          "page": "22",
+          "pdf_page": "47",
+          "url": "https://min.wikisource.org/wiki/Halaman:Pedoman_Parsambahan_dan_Pidato_Adat_Minangkabau.pdf/47",
+          "region": "Minangkabau (sumber tidak menyebut nagari)",
+          "incomplete": false,
+          "role_confirmed": true,
+          "note": null
+        },
+        {
+          "id": "br-mangisakan-duduak-03",
+          "role_id": "juru-sambah-pangka",
+          "speaker_label": "Saidi Pakiah (sipangkalan)",
+          "text": "Sungguahpun Sutan nan disambah, nak sarapeknjo pangulu nan gadang basa batuah, tuanku nan duo tigo paseloan,",
+          "text_normalized": null,
+          "meaning_id": null,
+          "meaning_origin": null,
+          "keywords": [
+            "pangulu nan gadang basa batuah"
+          ],
+          "core": true,
+          "source_id": "pedoman-parsambahan",
+          "page": "22",
+          "pdf_page": "47",
+          "url": "https://min.wikisource.org/wiki/Halaman:Pedoman_Parsambahan_dan_Pidato_Adat_Minangkabau.pdf/47",
+          "region": "Minangkabau (sumber tidak menyebut nagari)",
+          "incomplete": false,
+          "role_confirmed": true,
+          "note": null
+        },
+        {
+          "id": "br-mangisakan-duduak-04",
+          "role_id": "juru-sambah-pangka",
+          "speaker_label": "Saidi Pakiah (sipangkalan)",
+          "text": "tampek hambo manjambahkan sambah, mamuhunkan salam Indak taratok tabilang gala, kapambilang pahatok dengan sambah dimuliakan.",
+          "text_normalized": null,
+          "meaning_id": null,
+          "meaning_origin": null,
+          "keywords": [],
+          "core": true,
+          "source_id": "pedoman-parsambahan",
+          "page": "22",
+          "pdf_page": "47",
+          "url": "https://min.wikisource.org/wiki/Halaman:Pedoman_Parsambahan_dan_Pidato_Adat_Minangkabau.pdf/47",
+          "region": "Minangkabau (sumber tidak menyebut nagari)",
+          "incomplete": false,
+          "role_confirmed": true,
+          "note": null
+        },
+        {
+          "id": "br-mangisakan-duduak-05",
+          "role_id": "juru-sambah-pangka",
+          "speaker_label": "Saidi Pakiah (sipangkalan)",
+          "text": "Bukan toh hambo kamalampau kamalinteh, sungguahpun dihambo tabiknjo sambah, alah saizin kato djo mupakaik,",
+          "text_normalized": null,
+          "meaning_id": null,
+          "meaning_origin": null,
+          "keywords": [
+            "alah saizin kato djo mupakaik"
+          ],
+          "core": true,
+          "source_id": "pedoman-parsambahan",
+          "page": "22",
+          "pdf_page": "47",
+          "url": "https://min.wikisource.org/wiki/Halaman:Pedoman_Parsambahan_dan_Pidato_Adat_Minangkabau.pdf/47",
+          "region": "Minangkabau (sumber tidak menyebut nagari)",
+          "incomplete": false,
+          "role_confirmed": true,
+          "note": null
+        },
+        {
+          "id": "br-mangisakan-duduak-06",
+          "role_id": "juru-sambah-pangka",
+          "speaker_label": "Saidi Pakiah (sipangkalan)",
+          "text": "dihambo manjambahkan: lai sambah tibo kahadapan Sutan Bagindo!",
+          "text_normalized": null,
+          "meaning_id": null,
+          "meaning_origin": null,
+          "keywords": [],
+          "core": true,
+          "source_id": "pedoman-parsambahan",
+          "page": "22",
+          "pdf_page": "47",
+          "url": "https://min.wikisource.org/wiki/Halaman:Pedoman_Parsambahan_dan_Pidato_Adat_Minangkabau.pdf/47",
+          "region": "Minangkabau (sumber tidak menyebut nagari)",
+          "incomplete": false,
+          "role_confirmed": true,
+          "note": null
+        },
+        {
+          "id": "br-mangisakan-duduak-07",
+          "role_id": "juru-sambah-pangka",
+          "speaker_label": "Saidi Pakiah (sipangkalan)",
+          "text": "Adapun dihari nan tjako, tunggak alah diatua, tunggak nan rabah alah tatagak,",
+          "text_normalized": null,
+          "meaning_id": null,
+          "meaning_origin": null,
+          "keywords": [
+            "tunggak nan rabah alah tatagak"
+          ],
+          "core": true,
+          "source_id": "pedoman-parsambahan",
+          "page": "22",
+          "pdf_page": "47",
+          "url": "https://min.wikisource.org/wiki/Halaman:Pedoman_Parsambahan_dan_Pidato_Adat_Minangkabau.pdf/47",
+          "region": "Minangkabau (sumber tidak menyebut nagari)",
+          "incomplete": false,
+          "role_confirmed": true,
+          "note": null
+        },
+        {
+          "id": "br-mangisakan-duduak-08",
+          "role_id": "juru-sambah-pangka",
+          "speaker_label": "Saidi Pakiah (sipangkalan)",
+          "text": "nan djadi buah pasambahan dininiak mamak pangatuo Gutji, ijo handak mangisakan duduak, dari nan bapaneh ka nan balinduang.",
+          "text_normalized": null,
+          "meaning_id": null,
+          "meaning_origin": null,
+          "keywords": [
+            "dari nan bapaneh ka nan balinduang"
+          ],
+          "core": true,
+          "source_id": "pedoman-parsambahan",
+          "page": "22",
+          "pdf_page": "47",
+          "url": "https://min.wikisource.org/wiki/Halaman:Pedoman_Parsambahan_dan_Pidato_Adat_Minangkabau.pdf/47",
+          "region": "Minangkabau (sumber tidak menyebut nagari)",
+          "incomplete": false,
+          "role_confirmed": true,
+          "note": null
+        },
+        {
+          "id": "br-mangisakan-duduak-09",
+          "role_id": "juru-sambah-pangka",
+          "speaker_label": "Saidi Pakiah (sipangkalan)",
+          "text": "Itulah supajo niniak djo mamak, sarato guru2 mintak maringankan kaki karumah nan disabalah, sakian sambah ditibokan ka Sutan Bagindo!",
+          "text_normalized": null,
+          "meaning_id": null,
+          "meaning_origin": null,
+          "keywords": [
+            "maringankan kaki"
+          ],
+          "core": true,
+          "source_id": "pedoman-parsambahan",
+          "page": "22",
+          "pdf_page": "47",
+          "url": "https://min.wikisource.org/wiki/Halaman:Pedoman_Parsambahan_dan_Pidato_Adat_Minangkabau.pdf/47",
+          "region": "Minangkabau (sumber tidak menyebut nagari)",
+          "incomplete": false,
+          "role_confirmed": true,
+          "note": null
+        },
+        {
+          "id": "br-mangisakan-duduak-10",
+          "role_id": "juru-sambah-alek",
+          "speaker_label": "Sutan Bagindo (sialek)",
+          "text": "Alah sampai di Saidi Pakiah?",
+          "text_normalized": null,
+          "meaning_id": null,
+          "meaning_origin": null,
+          "keywords": [],
+          "core": false,
+          "source_id": "pedoman-parsambahan",
+          "page": "22",
+          "pdf_page": "47",
+          "url": "https://min.wikisource.org/wiki/Halaman:Pedoman_Parsambahan_dan_Pidato_Adat_Minangkabau.pdf/47",
+          "region": "Minangkabau (sumber tidak menyebut nagari)",
+          "incomplete": false,
+          "role_confirmed": true,
+          "note": null
+        },
+        {
+          "id": "br-mangisakan-duduak-11",
+          "role_id": "juru-sambah-pangka",
+          "speaker_label": "Saidi Pakiah (sipangkalan)",
+          "text": "Alah!",
+          "text_normalized": null,
+          "meaning_id": null,
+          "meaning_origin": null,
+          "keywords": [],
+          "core": false,
+          "source_id": "pedoman-parsambahan",
+          "page": "22",
+          "pdf_page": "47",
+          "url": "https://min.wikisource.org/wiki/Halaman:Pedoman_Parsambahan_dan_Pidato_Adat_Minangkabau.pdf/47",
+          "region": "Minangkabau (sumber tidak menyebut nagari)",
+          "incomplete": false,
+          "role_confirmed": true,
+          "note": null
+        },
+        {
+          "id": "br-mangisakan-duduak-12",
+          "role_id": "juru-sambah-alek",
+          "speaker_label": "Sutan Bagindo (sialek)",
+          "text": "Saidi Pakiah, sambah dikumbalikan pado Saidi!",
+          "text_normalized": null,
+          "meaning_id": null,
+          "meaning_origin": null,
+          "keywords": [],
+          "core": true,
+          "source_id": "pedoman-parsambahan",
+          "page": "22",
+          "pdf_page": "47",
+          "url": "https://min.wikisource.org/wiki/Halaman:Pedoman_Parsambahan_dan_Pidato_Adat_Minangkabau.pdf/47",
+          "region": "Minangkabau (sumber tidak menyebut nagari)",
+          "incomplete": false,
+          "role_confirmed": true,
+          "note": null
+        },
+        {
+          "id": "br-mangisakan-duduak-13",
+          "role_id": "juru-sambah-alek",
+          "speaker_label": "Sutan Bagindo (sialek)",
+          "text": "Adaik dahulu kato basitinah, kudian kato basitjapek, basitjapek djuo kaharibaan Saidi.",
+          "text_normalized": null,
+          "meaning_id": null,
+          "meaning_origin": null,
+          "keywords": [],
+          "core": true,
+          "source_id": "pedoman-parsambahan",
+          "page": "22",
+          "pdf_page": "47",
+          "url": "https://min.wikisource.org/wiki/Halaman:Pedoman_Parsambahan_dan_Pidato_Adat_Minangkabau.pdf/47",
+          "region": "Minangkabau (sumber tidak menyebut nagari)",
+          "incomplete": false,
+          "role_confirmed": true,
+          "note": null
+        },
+        {
+          "id": "br-mangisakan-duduak-14",
+          "role_id": "juru-sambah-alek",
+          "speaker_label": "Sutan Bagindo (sialek)",
+          "text": "Nan djadi buah panitahan di Sutan, rasuak djo palantja alah diatua, tunggak nan rabah alah tatagak,",
+          "text_normalized": null,
+          "meaning_id": null,
+          "meaning_origin": null,
+          "keywords": [],
+          "core": true,
+          "source_id": "pedoman-parsambahan",
+          "page": "22",
+          "pdf_page": "47",
+          "url": "https://min.wikisource.org/wiki/Halaman:Pedoman_Parsambahan_dan_Pidato_Adat_Minangkabau.pdf/47",
+          "region": "Minangkabau (sumber tidak menyebut nagari)",
+          "incomplete": true,
+          "role_confirmed": true,
+          "note": "Kalimat berlanjut di hlm. 23; potongan “nan djadi parmintaan silang nan bapangka, ijolah am-” dilewati karena terpenggal antarhalaman dan satu katanya rusak di pindaian."
+        },
+        {
+          "id": "br-mangisakan-duduak-15",
+          "role_id": "juru-sambah-alek",
+          "speaker_label": "Sutan Bagindo (sialek)",
+          "text": "nak mangisa duduak, dari-nan bapaneh ka nan balinduang, kan baitu bana buah panitaan Saidi Pakiah ?",
+          "text_normalized": null,
+          "meaning_id": null,
+          "meaning_origin": null,
+          "keywords": [],
+          "core": true,
+          "source_id": "pedoman-parsambahan",
+          "page": "23",
+          "pdf_page": "49",
+          "url": "https://min.wikisource.org/wiki/Halaman:Pedoman_Parsambahan_dan_Pidato_Adat_Minangkabau.pdf/49",
+          "region": "Minangkabau (sumber tidak menyebut nagari)",
+          "incomplete": false,
+          "role_confirmed": true,
+          "note": "“panitaan” ditulis seperti transkripsi; huruf di pindaian kurang jelas (mungkin “panitahan”). Perlu dikonfirmasi."
+        },
+        {
+          "id": "br-mangisakan-duduak-16",
+          "role_id": "juru-sambah-pangka",
+          "speaker_label": "Saidi Pakiah (sipangkalan)",
+          "text": "Ijolah!",
+          "text_normalized": null,
+          "meaning_id": null,
+          "meaning_origin": null,
+          "keywords": [],
+          "core": false,
+          "source_id": "pedoman-parsambahan",
+          "page": "23",
+          "pdf_page": "49",
+          "url": "https://min.wikisource.org/wiki/Halaman:Pedoman_Parsambahan_dan_Pidato_Adat_Minangkabau.pdf/49",
+          "region": "Minangkabau (sumber tidak menyebut nagari)",
+          "incomplete": false,
+          "role_confirmed": true,
+          "note": null
+        },
+        {
+          "id": "br-mangisakan-duduak-17",
+          "role_id": "juru-sambah-alek",
+          "speaker_label": "Sutan Bagindo (sialek)",
+          "text": "Buah panitahan Saidi alah taratjak diadaik, alah talingka dipusako.",
+          "text_normalized": null,
+          "meaning_id": null,
+          "meaning_origin": null,
+          "keywords": [
+            "alah talingka dipusako"
+          ],
+          "core": true,
+          "source_id": "pedoman-parsambahan",
+          "page": "23",
+          "pdf_page": "49",
+          "url": "https://min.wikisource.org/wiki/Halaman:Pedoman_Parsambahan_dan_Pidato_Adat_Minangkabau.pdf/49",
+          "region": "Minangkabau (sumber tidak menyebut nagari)",
+          "incomplete": false,
+          "role_confirmed": true,
+          "note": null
+        },
+        {
+          "id": "br-mangisakan-duduak-18",
+          "role_id": "juru-sambah-alek",
+          "speaker_label": "Sutan Bagindo (sialek)",
+          "text": "Tapi sungguah pun baitu. lamak kato dipakatokan, hambo bao kato tu djo mupakaik, diambiak kato paijoan,",
+          "text_normalized": null,
+          "meaning_id": null,
+          "meaning_origin": null,
+          "keywords": [],
+          "core": true,
+          "source_id": "pedoman-parsambahan",
+          "page": "23",
+          "pdf_page": "49",
+          "url": "https://min.wikisource.org/wiki/Halaman:Pedoman_Parsambahan_dan_Pidato_Adat_Minangkabau.pdf/49",
+          "region": "Minangkabau (sumber tidak menyebut nagari)",
+          "incomplete": false,
+          "role_confirmed": true,
+          "note": null
+        },
+        {
+          "id": "br-mangisakan-duduak-19",
+          "role_id": "juru-sambah-alek",
+          "speaker_label": "Sutan Bagindo (sialek)",
+          "text": "mananti Saidi Pakiah djo panitahan, laikoh bana dalam adaik?",
+          "text_normalized": null,
+          "meaning_id": null,
+          "meaning_origin": null,
+          "keywords": [],
+          "core": true,
+          "source_id": "pedoman-parsambahan",
+          "page": "23",
+          "pdf_page": "49",
+          "url": "https://min.wikisource.org/wiki/Halaman:Pedoman_Parsambahan_dan_Pidato_Adat_Minangkabau.pdf/49",
+          "region": "Minangkabau (sumber tidak menyebut nagari)",
+          "incomplete": false,
+          "role_confirmed": true,
+          "note": null
+        },
+        {
+          "id": "br-mangisakan-duduak-20",
+          "role_id": "juru-sambah-pangka",
+          "speaker_label": "Saidi Pakiah (sipangkalan)",
+          "text": "Insja Allah lai dalam adaik, alah talingka dipusako, baolah Sutan Bagindo!",
+          "text_normalized": null,
+          "meaning_id": null,
+          "meaning_origin": null,
+          "keywords": [
+            "baolah Sutan Bagindo"
+          ],
+          "core": true,
+          "source_id": "pedoman-parsambahan",
+          "page": "23",
+          "pdf_page": "49",
+          "url": "https://min.wikisource.org/wiki/Halaman:Pedoman_Parsambahan_dan_Pidato_Adat_Minangkabau.pdf/49",
+          "region": "Minangkabau (sumber tidak menyebut nagari)",
+          "incomplete": false,
+          "role_confirmed": true,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "expressions": [
+    {
+      "id": "br-bapaneh-balinduang",
+      "text": "dari nan bapaneh ka nan balinduang",
+      "meaning_id": "Dari tempat yang berpanas ke tempat yang teduh: tamu diajak pindah ke rumah yang sudah berdiri.",
+      "meaning_origin": "ai",
+      "turn_id": "br-mangisakan-duduak-08",
+      "source_id": "pedoman-parsambahan",
+      "page": "22"
+    },
+    {
+      "id": "br-maringankan-kaki",
+      "text": "maringankan kaki",
+      "meaning_id": "Meringankan kaki: sudi melangkah pindah.",
+      "meaning_origin": "ai",
+      "turn_id": "br-mangisakan-duduak-09",
+      "source_id": "pedoman-parsambahan",
+      "page": "22"
+    },
+    {
+      "id": "br-talingka-dipusako",
+      "text": "alah talingka dipusako",
+      "meaning_id": "Sudah tercakup dalam pusaka (sesuai adat).",
+      "meaning_origin": "ai",
+      "turn_id": "br-mangisakan-duduak-17",
+      "source_id": "pedoman-parsambahan",
+      "page": "23"
+    }
+  ],
+  "validation": {
+    "status": "belum_divalidasi",
+    "note": "Belum diperiksa juru sambah atau guru BAM."
+  }
+}

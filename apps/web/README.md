@@ -1,28 +1,31 @@
-# Pasambahan AI: Frontend
+# apps/web
 
-Next.js (App Router), TypeScript strict, Tailwind, dan pola shadcn/ui. Gaya tampilan: [`DESIGN.md`](DESIGN.md). Kontrak API: [`openapi.yaml`](../../packages/api-contracts/openapi.yaml).
+Aplikasi Rangkiang (Next.js full stack). Panduan setup ada di [README utama](../../README.md); aturan kerja di [CLAUDE.md](CLAUDE.md); desain di [DESIGN.md](DESIGN.md).
 
-## Menjalankan
-Butuh Node.js 24.
+## Alur
+- **Akun:** `/daftar` (guru atau siswa, username + sandi) dan `/masuk`. Sesi disimpan di tabel `sessions`; `src/proxy.ts` mengarahkan guru ke `/` dan siswa ke `/siswa`.
+- **Guru:** `/` tulis acara yang ingin dibuat (AI hanya memilih dari data acara sekolah; acara di luar data mendapat saran acara serupa) → `/acara/[slug]` pengetahuan → `/acara/[slug]/buat` (tulis keunikan acara; AI mengusulkan nama kegiatan dalam bahasa Indonesia yang wajib memuat nama acara, dengan templat bila AI gagal; nama dan keunikan bisa diubah lagi lewat tombol pensil di `/kelas/[id]`) → `/kelas/[id]`: bagikan kode, tunggu siswa bergabung, susun peran dari siswa yang sudah masuk, lalu "Bagikan peran". Pantau di `/kesiapan`, dengar rekaman di `/rekaman`, beri nilai akhir di `/kelas/[id]/siswa/[studentId]`.
+- **Siswa:** `/siswa` masukkan kode kelas → tunggu peran → `/siswa/kelas/[studentId]` latihan per giliran (rekam suara atau ketik). Rekaman dikirim ke guru.
 
-```bash
-npm install
-cp .env.example .env.local
-npm run dev
-```
+## Acara
+Empat acara, semua teksnya dari sumber terdaftar (`data/sources.json`) dan dicek verbatim oleh `npm run check:data`:
+- Batagak Panghulu (simulasi) dan Makan Bajamba.
+- Babako dan Batagak Rumah, dari *Pedoman Parsambahan dan Pidato Adat Minangkabau* (1961).
 
-Buka `http://localhost:3000`. Port ini harus dipakai karena backend hanya mengizinkan alamat itu.
+Setiap giliran dipotong pendek (paling banyak sekitar 20 kata) tanpa mengubah teks sumber.
 
-## Data contoh atau backend
-- `NEXT_PUBLIC_API_MOCK=true`: memakai [`src/lib/api/mock.ts`](src/lib/api/mock.ts). Cara memicu kondisi gagal tertulis di awal berkas itu.
-- `NEXT_PUBLIC_API_MOCK=false`: memanggil Laravel di `NEXT_PUBLIC_API_BASE_URL`.
+## Rekaman
+Audio disimpan di Postgres (`recordings.audio`, paling besar 2 MB, paling lama 90 detik). Bila `GEMINI_API_KEY` diisi, Gemini mentranskripsi audio dan kode menghitung skor kesesuaian kalimat. Tanpa kunci, status rekaman "menunggu" dan guru mendengarkan sendiri. Nilai akhir selalu dari guru.
 
-Halaman memanggil fungsi dari `@/lib/api`, tidak pernah `fetch` langsung. Setiap respons diperiksa dengan Zod.
+Batas permintaan (memori satu proses): login 10 per 15 menit per IP+nama, unggah rekaman 30 per 10 menit per siswa, cari acara 30 per 10 menit per guru, usulan nama 20 per 10 menit per guru.
 
-## Pemeriksaan
-```bash
-npm run lint
-npm run typecheck
-npm test
-npm run build
-```
+## Penilaian (MVP)
+Latihan hanya menilai **kesesuaian kalimat**: kalimat siswa dibandingkan dengan kalimat naskah setelah dinormalisasi (huruf kecil, tanpa tanda baca, varian ejaan disamakan).
+- **Status giliran:** "tepat" untuk skor ≥ 85, "hampir" untuk ≥ 60, selain itu "ulangi".
+- **Skor peran:** rata-rata skor terbaik per giliran. Giliran inti berbobot ×2.
+- **Tingkat:** "Siap" bila skor ≥ 80 dan semua giliran dicoba.
+
+Kuis arti dan tahap latihan lain (PRD §7) ditunda.
+
+## Tanpa Gemini
+Bila `GEMINI_API_KEY` kosong, kartu makna memakai catatan bersumber dan evaluasi siswa memakai template kode. Aplikasi tetap berjalan penuh.
