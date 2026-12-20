@@ -3,12 +3,13 @@ import { desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { notFound } from "next/navigation";
 import { GradeForm } from "@/components/guru/grade-form";
-import { Estimate, LevelBadge } from "@/components/labels";
+import { Estimate, LevelBadge, TurnNoteView } from "@/components/labels";
 import { MissingHighlight } from "@/components/missing-highlight";
 import { ScoreRing } from "@/components/score-ring";
 import { Shell } from "@/components/shell";
 import { requirePageUser } from "@/lib/auth";
 import { classReports } from "@/lib/classes";
+import { findTurn, turnNote } from "@/lib/events";
 import { HttpError } from "@/lib/http";
 
 
@@ -92,6 +93,7 @@ export default async function StudentReportPage({ params }: PageProps<"/kelas/[i
                 <p className="mt-1 text-[15px] leading-7 whitespace-pre-line">
                   <MissingHighlight text={t.text} missing={t.best === null ? [] : t.missing} />
                 </p>
+                {findTurn(t.turn_id) && <TurnNoteView note={turnNote(findTurn(t.turn_id)!)} />}
               </li>
             ))}
           </ol>

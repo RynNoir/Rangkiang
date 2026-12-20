@@ -51,6 +51,8 @@ export function checkData(events: EventData[], sources: Source[], sourceTexts: S
         needSource(tw, t.source_id);
         if (t.text.includes(PLACEHOLDER)) errors.push(`${tw}: masih berisi ${PLACEHOLDER}`);
         if (!roleIds.has(t.role_id)) errors.push(`${tw}: peran "${t.role_id}" tidak dikenal`);
+        // Setiap naskah tampil dengan arti Indonesia; asalnya wajib dicatat (sumber/tim/ai).
+        if (!t.meaning_id?.trim() || !t.meaning_origin) errors.push(`${tw}: arti bahasa Indonesia atau asal artinya belum ada`);
         const snap = snapshot(t.source_id);
         if (snap && !snap.includes(flat(t.text))) errors.push(`${tw}: teks tidak verbatim dengan sumber`);
         for (const k of t.keywords) {

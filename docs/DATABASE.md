@@ -8,8 +8,8 @@ Satu PostgreSQL 17 dari [`infra/docker-compose.yml`](../infra/docker-compose.yml
 docker compose -f infra/docker-compose.yml up -d --wait
 cd apps/web
 npm run db:migrate     # memasang migrasi dari apps/web/drizzle
-npm run db:seed        # opsional: kelas demo
 ```
+Data demo tidak perlu di-seed: tombol **Siswa demo** / **Guru demo** di halaman masuk membuat akun `siswa.demo` dan `guru.demo` beserta satu kelas Makan Bajamba saat pertama dipakai.
 Perubahan skema: ubah `schema.ts`, lalu `npm run db:generate` untuk membuat file migrasi baru. Jangan menyunting migrasi lama.
 
 ## Alamat koneksi lokal

@@ -31,4 +31,11 @@ describe("checkData", () => {
     expect(errors).toContain("batagak-panghulu/bp-manyampaikan-maksud: unit demo belum punya giliran");
     expect(errors.some((e) => e.includes('"karangan"'))).toBe(true);
   });
+
+  it("rejects a turn without an Indonesian meaning or its origin", () => {
+    const ev = structuredClone(events[0]);
+    const turn = ev.units.find((u) => u.demo)!.turns[0];
+    turn.meaning_origin = null;
+    expect(checkData([ev], sources, sourceTexts).some((e) => e.includes("arti bahasa Indonesia"))).toBe(true);
+  });
 });

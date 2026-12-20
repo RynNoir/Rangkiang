@@ -6,7 +6,7 @@ import sourcesJson from "../../../data/sources.json";
 import pedomanText from "../../../data/source-texts/pedoman-parsambahan.json";
 import hakimyText from "../../../data/source-texts/hakimy-pegangan.json";
 import tuntunanText from "../../../data/source-texts/tuntunan-alur.json";
-import { eventSchema, sourceSchema, sourceTextSchema, type EventData, type Unit } from "./schema";
+import { eventSchema, sourceSchema, sourceTextSchema, type EventData, type Turn, type Unit } from "./schema";
 
 export * from "./schema";
 
@@ -33,4 +33,18 @@ export function getUnit(unitId: string): { event: EventData; unit: Unit } | unde
 
 export function getSource(id: string | null) {
   return id ? sources.find((s) => s.id === id) : undefined;
+}
+
+/** Arti Indonesia dan sumber naskah, ditampilkan di samping teks Minang. */
+export type TurnNote = { meaning: string | null; meaning_origin: Turn["meaning_origin"]; source: string | null; source_url: string | null };
+
+export function turnNote(t: Turn): TurnNote {
+  const s = getSource(t.source_id);
+  const source = s ? `${s.title}${s.year ? ` (${s.year})` : ""}${t.page ? `, hlm. ${t.page}` : ""}` : null;
+  return { meaning: t.meaning_id, meaning_origin: t.meaning_origin, source, source_url: t.url ?? s?.url ?? null };
+}
+
+export function findTurn(id: string): Turn | undefined {
+  for (const e of events) for (const u of e.units) for (const t of u.turns) if (t.id === id) return t;
+  return undefined;
 }

@@ -76,7 +76,7 @@ export function MeaningCard({ knowledge }: { knowledge: Knowledge | null }) {
 
 export function KnowledgeCards({ event }: { event: EventData }) {
   const [shown, setShown] = useState(0);
-  // Sumber disembunyikan di UI (keputusan tim 19 Des 2026); datanya tetap bersumber dan dicek check:data.
+  // Kartu pengetahuan tidak menampilkan sumber (keputusan tim 19 Des 2026); naskah per giliran menampilkan arti dan sumbernya (20 Des 2026).
   const total = 4;
   const done = () => setShown((n) => Math.min(total, n + 1));
   const role = (id: string) => event.roles.find((r) => r.id === id)?.name ?? id;

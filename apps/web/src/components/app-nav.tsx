@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { AudioLines, BookOpenCheck, Gauge, House, LayoutList, LogOut, Plus, type LucideIcon } from "lucide-react";
@@ -123,15 +123,14 @@ function TabLink({ item, on }: { item: Item; on: boolean }) {
 
 /** Tombol keluar: hapus sesi lalu ke halaman masuk. */
 export function LogoutButton({ compact = false }: { compact?: boolean }) {
-  const router = useRouter();
   const [busy, setBusy] = useState(false);
   async function logout() {
     setBusy(true);
     try {
       await api("/api/auth/logout", { method: "POST" });
     } finally {
-      router.replace("/masuk");
-      router.refresh();
+      // Navigasi penuh: halaman sesi lama dan state form masuk yang tersimpan di router ikut dibuang.
+      window.location.replace("/masuk");
     }
   }
   return (

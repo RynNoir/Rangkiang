@@ -88,11 +88,11 @@ export function ClassDashboard({
         <StatTile value={reports.filter((s) => s.level === "hampir-siap").length} label="Hampir siap" tone="warning" />
       </div>
 
-      <section className="rounded-xl border bg-card p-5">
-        <h2 className="text-sm font-medium text-muted-foreground">Kode kelas untuk siswa</h2>
+      <section className="hero-card p-5">
+        <h2 className="text-sm font-medium">Kode kelas untuk siswa</h2>
         <p className="mt-1 font-mono text-4xl font-semibold tracking-[0.2em]">{code}</p>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-[15px]">
-          <span className="break-all text-muted-foreground">{link}</span>
+          <span className="break-all">{link}</span>
           <Button
             variant="outline"
             size="sm"

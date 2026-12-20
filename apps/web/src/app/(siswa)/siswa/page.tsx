@@ -29,10 +29,10 @@ export default async function StudentHome({ searchParams }: PageProps<"/siswa">)
 
   return (
     <Shell>
-      <section className="rounded-xl bg-peach p-5">
-        <p className="text-sm font-medium text-muted-foreground">Halo, {user.displayName}</p>
+      <section className="hero-card p-5">
+        <p className="text-sm font-medium">Halo, {user.displayName}</p>
         <h1 className="mt-1 text-[24px] leading-tight font-semibold">
-          Siap berlatih <span className="text-primary">kato sambah</span>?
+          Siap berlatih <span className="rounded-md bg-white box-decoration-clone px-1.5 text-primary">kato sambah</span>?
         </h1>
         <p className="mt-2 text-[15px]">Gabung kelas dengan kode dari guru. Setelah guru membagi peran, tugasmu muncul di sini.</p>
       </section>

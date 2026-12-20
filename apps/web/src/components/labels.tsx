@@ -1,5 +1,5 @@
 import { CircleAlert, CircleCheck, RotateCcw, CircleDot } from "lucide-react";
-import type { Source } from "@/lib/events";
+import type { Source, TurnNote } from "@/lib/events";
 import type { Level } from "@/lib/readiness";
 import { LEVEL_LABEL } from "@/lib/readiness";
 import type { TurnStatus } from "@/lib/scoring";
@@ -26,6 +26,34 @@ export function SourceRef({ source, page }: { source?: Source; page?: string | n
       {source.authors.split(/[,(]/)[0].trim()}, {source.year ?? "t.t."}
       {page ? `, ${page.startsWith("hlm") || page.startsWith("D.") || page.startsWith("Abstrak") ? page : `hlm. ${page}`}` : ""}
     </span>
+  );
+}
+
+/** Arti Indonesia dan sumber naskah di bawah teks Minang. Arti dari tim/AI selalu berlabel "arti bebas". */
+export function TurnNoteView({ note, className }: { note: TurnNote; className?: string }) {
+  if (!note.meaning && !note.source) return null;
+  const label = note.meaning_origin === "sumber" ? "Arti (dari sumber)" : `Arti bebas${note.meaning_origin === "ai" ? " (AI)" : note.meaning_origin === "tim" ? " (tim)" : ""}`;
+  return (
+    <div className={cn("mt-2 border-t border-dashed border-foreground/15 pt-2", className)}>
+      {note.meaning && (
+        <p className="text-[15px] leading-6">
+          <span className="text-[13px] font-medium text-muted-foreground">{label}: </span>
+          {note.meaning}
+        </p>
+      )}
+      {note.source && (
+        <p className="mt-1 text-[13px] text-muted-foreground">
+          Sumber naskah:{" "}
+          {note.source_url ? (
+            <a href={note.source_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-primary">
+              {note.source}
+            </a>
+          ) : (
+            note.source
+          )}
+        </p>
+      )}
+    </div>
   );
 }
 

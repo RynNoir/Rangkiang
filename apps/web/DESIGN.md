@@ -94,8 +94,12 @@ Lintasan `peach` berbentuk pil. Segmen aktif adalah pil `primary` dengan teks pu
 ### Kartu bento
 Dipakai untuk informasi acara (halaman Pengetahuan acara dan hasil cari acara). Mengikuti gaya bento: kartu luar putih ke abu sangat muda (`BENTO`), sudut 28 px, garis putih, bayangan lebar `shadow-bento`. Isi kartu ada di panel putih yang melayang (`FLOAT`, sudut 20 px, `shadow-float`). Judul dengan ikon oranye dan deskripsi satu baris ada di bawah panel. Oranye hanya sebagai aksen: ikon, nomor tahap, tombol bulat panah, dan bayangan oranye tipis saat hover. Saat hover kartu naik 4 px (hanya bila gerak tidak dikurangi). Grid dua kolom mulai `md` (hasil cari mulai `sm`), satu kolom di mobile; kartu berisi panjang membentang dua kolom. Kelasnya di `components/guru/knowledge.tsx`.
 
-### Kartu hero
-Latar `peach`, judul dengan kata aksen, dan `RangkiangMark` di kanan bawah sebagai pengganti maskot. Boleh berisi input dengan tombol kirim bulat oranye.
+### Kartu hero (kartu utama)
+Satu per halaman: beranda guru dan siswa, kartu peran siswa, kartu kode kelas, panel halaman masuk/daftar. Pakai utilitas `hero-card` (`globals.css`), jangan menulis ulang warnanya.
+- Isi `primary` dengan cahaya `fab` di pojok kanan atas, jadi tampak seoranye tombol tambah. Teks selalu putih penuh (4,8:1 di atas `primary`); jangan memakai `text-muted-foreground` atau putih transparan untuk teks.
+- Volume: sorot putih tipis di tepi atas, bayangan dalam di bawah, tepi bawah oranye gelap 5 px, dan bayangan oranye lebar. Sudut 28 px.
+- Kata aksen di judul: pil putih dengan teks `primary` (`box-decoration-clone`). `RangkiangMark` di dalamnya memakai atap putih (`[--primary:#ffffff]`).
+- Panel di dalam kartu hero memakai `bg-card text-foreground shadow-float`; tombol `outline` tetap putih dengan teks gelap.
 
 ### Baris daftar
 Kartu putih berisi ikon di lingkaran `muted`, judul dan subjudul, lalu chevron di kanan. Tinggi minimal 56 px.

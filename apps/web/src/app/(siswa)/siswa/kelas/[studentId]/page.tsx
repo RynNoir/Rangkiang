@@ -7,6 +7,7 @@ import { ROLE_ABOUT } from "@/lib/labels";
 import { Shell } from "@/components/shell";
 import { Practice } from "@/components/siswa/practice";
 import { requirePageUser } from "@/lib/auth";
+import { turnNote } from "@/lib/events";
 import { hasRole, loadMembership, toAttemptRow, toStudentRow } from "@/lib/classes";
 import { HttpError } from "@/lib/http";
 import { studentReport, unitForRole } from "@/lib/readiness";
@@ -26,11 +27,11 @@ export default async function MyRole({ params }: PageProps<"/siswa/kelas/[studen
   if (!hasRole(student)) {
     return (
       <Shell back={back} title={cls.name}>
-        <section className="rounded-xl bg-peach p-5">
-          <p className="text-sm font-medium text-muted-foreground">{event.name}</p>
+        <section className="hero-card p-5">
+          <p className="text-sm font-medium">{event.name}</p>
           <h1 className="mt-1 text-[24px] leading-tight font-semibold">{cls.name}</h1>
           <p className="mt-3 flex items-center gap-2 text-[15px]">
-            <Clock className="size-5 text-primary" aria-hidden="true" /> Kamu sudah bergabung. Tunggu guru membagi peran; tugasmu muncul di sini.
+            <Clock className="size-5 shrink-0" aria-hidden="true" /> Kamu sudah bergabung. Tunggu guru membagi peran; tugasmu muncul di sini.
           </p>
         </section>
       </Shell>
@@ -55,17 +56,17 @@ export default async function MyRole({ params }: PageProps<"/siswa/kelas/[studen
 
   return (
     <Shell back={back} title={cls.name}>
-      <section className="rounded-xl bg-peach p-5">
-        <p className="text-sm font-medium text-muted-foreground">Peranku · {event.name}</p>
+      <section className="hero-card p-5">
+        <p className="text-sm font-medium">Peranku · {event.name}</p>
         <h1 className="mt-0.5 flex items-center gap-2 text-[24px] leading-tight font-semibold">
-          {role.speaks ? <Mic className="size-6 text-primary" aria-hidden="true" /> : <MicOff className="size-6 text-muted-foreground" aria-hidden="true" />}
+          {role.speaks ? <Mic className="size-6" aria-hidden="true" /> : <MicOff className="size-6" aria-hidden="true" />}
           {role.name}
         </h1>
-        {student.isBackup && <p className="mt-1 text-[15px] font-medium text-warning">Kamu cadangan: siap menggantikan bila pembicara utama berhalangan.</p>}
-        <p className="mt-2 text-sm font-medium text-muted-foreground">{role.speaks ? "Peran berbicara: kamu membawakan kato sambah." : "Peran tidak berbicara: kamu hadir dan bertugas tanpa dialog."}</p>
+        {student.isBackup && <p className="mt-2 inline-block rounded-md bg-white/20 px-2 py-0.5 text-[15px] font-semibold">Kamu cadangan: siap menggantikan bila pembicara utama berhalangan.</p>}
+        <p className="mt-2 text-sm font-medium">{role.speaks ? "Peran berbicara: kamu membawakan kato sambah." : "Peran tidak berbicara: kamu hadir dan bertugas tanpa dialog."}</p>
         <p className="mt-2">{role.task}</p>
         {ROLE_ABOUT[role.id] && (
-          <div className="mt-4 rounded-lg bg-card/70 p-4">
+          <div className="mt-4 rounded-[20px] bg-card p-4 text-foreground shadow-float">
             <p className="text-sm font-semibold">Apa arti peran ini?</p>
             <p className="mt-1 text-[15px]">{ROLE_ABOUT[role.id]}</p>
             <p className="mt-2 text-[12px] text-muted-foreground">Arti bebas, ditulis tim.</p>
@@ -104,7 +105,7 @@ export default async function MyRole({ params }: PageProps<"/siswa/kelas/[studen
             studentId={student.id}
             roleId={role.id}
             otherRoleName={otherRole.name}
-            turns={unit.turns.map((t) => ({ id: t.id, role_id: t.role_id, speaker_label: t.speaker_label, text: t.text, note: t.note }))}
+            turns={unit.turns.map((t) => ({ id: t.id, role_id: t.role_id, speaker_label: t.speaker_label, text: t.text, note: t.note, ...turnNote(t) }))}
             best={Object.fromEntries(report.turns.map((t) => [t.turn_id, t.best]))}
           />
           {recordings.length > 0 && (
