@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ChevronRight, SendHorizontal, Sparkles } from "lucide-react";
+import { ArrowUpRight, SendHorizontal, Sparkles } from "lucide-react";
 import { Stagger, StaggerItem } from "@/components/motion";
 import { FormError } from "@/components/ui/form-error";
+import { BENTO, FLOAT } from "@/components/guru/knowledge";
 import { api } from "@/lib/client-api";
 
 type Found = { slug: string; name: string; tagline: string; region: string; simulation: boolean; levels: string };
@@ -72,29 +73,28 @@ export function EventFinder() {
           {result.events.length > 0 && (
             <>
               {result.kind !== "match" && <p className="mt-4 text-sm font-medium text-muted-foreground">Acara yang tersedia dan mirip:</p>}
-              <Stagger className="mt-3 flex flex-col gap-4">
+              <Stagger className="mt-3 grid gap-5 sm:grid-cols-2">
                 {result.events.map((e) => (
-                  <StaggerItem key={e.slug}>
-                    <Link
-                      href={`/acara/${e.slug}`}
-                      className="group block rounded-xl border bg-card p-5 shadow-soft transition-colors hover:border-primary focus-visible:border-primary"
-                    >
-                      <div className="flex items-start justify-between gap-3">
+                  <StaggerItem key={e.slug} className="h-full">
+                    <Link href={`/acara/${e.slug}`} className={`group flex h-full flex-col ${BENTO} focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none`}>
+                      <dl className={`grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm ${FLOAT}`}>
+                        <dt className="text-muted-foreground">Jenjang</dt>
+                        <dd className="font-medium">{e.levels}</dd>
+                        <dt className="text-muted-foreground">Daerah</dt>
+                        <dd className="font-medium">{e.region}</dd>
+                      </dl>
+                      <div className="mt-auto flex items-end justify-between gap-3 px-3 pt-4 pb-2">
                         <div>
                           <h3 className="text-xl font-semibold">
                             {e.name}
                             {e.simulation && <span className="ml-2 align-middle text-[13px] font-medium text-muted-foreground">(simulasi)</span>}
                           </h3>
-                          <p className="mt-1 text-[15px] text-muted-foreground">{e.tagline}</p>
+                          <p className="mt-0.5 text-[15px] text-muted-foreground">{e.tagline}</p>
                         </div>
-                        <ChevronRight className="mt-1 size-6 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-fab text-white shadow-glow transition-transform group-hover:rotate-45">
+                          <ArrowUpRight className="size-5" aria-hidden="true" />
+                        </span>
                       </div>
-                      <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                        <dt className="text-muted-foreground">Jenjang</dt>
-                        <dd>{e.levels}</dd>
-                        <dt className="text-muted-foreground">Daerah</dt>
-                        <dd>{e.region}</dd>
-                      </dl>
                     </Link>
                   </StaggerItem>
                 ))}

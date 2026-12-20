@@ -2,34 +2,55 @@
 
 import { motion } from "motion/react";
 import { useState } from "react";
-import { Mic, MicOff, Sparkles } from "lucide-react";
+import { BookOpen, ListOrdered, Mic, MicOff, Package, Sparkles, Users, type LucideIcon } from "lucide-react";
 import { RangkiangMark } from "@/components/brand";
 import { NeedsConfirm } from "@/components/labels";
 import type { EventData } from "@/lib/events";
 import type { Knowledge } from "@/lib/ai/knowledge";
 
-function Card({ title, index, onShown, children }: { title: string; index: number; onShown: () => void; children: React.ReactNode }) {
+/** Kartu luar bento: putih ke abu sangat muda, sudut besar, bayangan lebar. */
+export const BENTO =
+  "rounded-[28px] border border-white bg-linear-to-b from-white to-[#f3f2ef] p-3 shadow-bento transition-[transform,box-shadow] duration-200 motion-safe:hover:-translate-y-1 hover:shadow-bento-hover";
+/** Panel putih yang "melayang" di dalam kartu bento. */
+export const FLOAT = "rounded-[20px] border border-white bg-card p-4 shadow-float";
+
+function Caption({ icon: Icon, title, desc }: { icon: LucideIcon; title: string; desc: string }) {
+  return (
+    <div className="px-3 pt-4 pb-2">
+      <h2 className="flex items-center gap-2 text-lg font-semibold">
+        <Icon className="size-5 text-primary" aria-hidden="true" />
+        {title}
+      </h2>
+      <p className="mt-0.5 text-[15px] text-muted-foreground">{desc}</p>
+    </div>
+  );
+}
+
+function Card({ title, desc, icon, index, onShown, className = "", children }: { title: string; desc: string; icon: LucideIcon; index: number; onShown: () => void; className?: string; children: React.ReactNode }) {
   return (
     <motion.section
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: 0.15 + index * 0.4 }}
       onAnimationComplete={onShown}
-      className="rounded-xl border bg-card p-5"
+      className={className}
     >
-      <h2 className="text-lg font-semibold">{title}</h2>
-      <div className="mt-3">{children}</div>
+      {/* div dalam: transform motion inline tidak menimpa efek angkat saat hover */}
+      <div className={`flex h-full flex-col ${BENTO}`}>
+        <div className={`flex-1 ${FLOAT}`}>{children}</div>
+        <Caption icon={icon} title={title} desc={desc} />
+      </div>
     </motion.section>
   );
 }
 
 export function MeaningCard({ knowledge }: { knowledge: Knowledge | null }) {
   return (
-    <section className="mt-5 rounded-xl border bg-card p-5" aria-busy={!knowledge}>
-      <h2 className="text-lg font-semibold">Makna acara</h2>
+    <section className={`mt-5 ${BENTO}`} aria-busy={!knowledge}>
+      <div className={FLOAT}>
       {knowledge ? (
         <>
-          <p className="mt-2">{knowledge.meaning}</p>
+          <p>{knowledge.meaning}</p>
           <p className="mt-3 flex items-center gap-1.5 text-[13px] text-muted-foreground">
             {knowledge.origin === "ai" ? (
               <>
@@ -41,12 +62,14 @@ export function MeaningCard({ knowledge }: { knowledge: Knowledge | null }) {
           </p>
         </>
       ) : (
-        <div className="mt-3 flex flex-col gap-2 motion-safe:animate-pulse" role="status">
+        <div className="flex flex-col gap-2 motion-safe:animate-pulse" role="status">
           <span className="text-sm text-muted-foreground">Menyusun pengetahuan acara…</span>
           <div className="h-4 rounded bg-muted" />
           <div className="h-4 w-4/5 rounded bg-muted" />
         </div>
       )}
+      </div>
+      <Caption icon={Sparkles} title="Makna acara" desc="Ringkasan singkat tentang acara ini." />
     </section>
   );
 }
@@ -59,17 +82,17 @@ export function KnowledgeCards({ event }: { event: EventData }) {
   const role = (id: string) => event.roles.find((r) => r.id === id)?.name ?? id;
 
   return (
-    <div className="mt-4 flex flex-col gap-4">
-      <div className="flex items-center gap-3 text-sm text-muted-foreground" aria-live="polite">
+    <div className="mt-5 grid gap-5 md:grid-cols-2 md:items-start">
+      <div className="flex items-center gap-3 text-sm text-muted-foreground md:col-span-2" aria-live="polite">
         <RangkiangMark fill={shown / total} className="h-12 w-9" />
         {shown < total ? `Mengisi lumbung pengetahuan… ${shown}/${total}` : "Lumbung pengetahuan terisi."}
       </div>
 
-      <Card title="Pelaksanaan" index={0} onShown={done}>
+      <Card title="Pelaksanaan" desc="Urutan tahap acara dari awal sampai akhir." icon={ListOrdered} index={0} onShown={done} className="md:col-span-2">
         <ol className="flex flex-col gap-4">
           {event.stages.map((s, i) => (
             <li key={s.id} className="grid grid-cols-[1.75rem_1fr] gap-2">
-              <span className="flex size-7 items-center justify-center rounded-full bg-muted text-sm font-semibold">{i + 1}</span>
+              <span className="flex size-7 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">{i + 1}</span>
               <div>
                 <p className="font-medium">{s.name}</p>
                 <p className="text-[15px] text-muted-foreground">{s.description}</p>
@@ -81,7 +104,7 @@ export function KnowledgeCards({ event }: { event: EventData }) {
         </ol>
       </Card>
 
-      <Card title="Peran" index={1} onShown={done}>
+      <Card title="Peran" desc="Siapa saja yang terlibat dan tugasnya." icon={Users} index={1} onShown={done}>
         <ul className="divide-y">
           {event.roles.map((r) => (
             <li key={r.id} className="py-3 first:pt-0 last:pb-0">
@@ -97,7 +120,7 @@ export function KnowledgeCards({ event }: { event: EventData }) {
         </ul>
       </Card>
 
-      <Card title="Perlengkapan" index={2} onShown={done}>
+      <Card title="Perlengkapan" desc="Benda yang dibawa atau disiapkan." icon={Package} index={2} onShown={done}>
         <ul className="flex flex-col gap-3">
           {event.items.map((it) => (
             <li key={it.id}>
@@ -109,10 +132,10 @@ export function KnowledgeCards({ event }: { event: EventData }) {
         </ul>
       </Card>
 
-      <Card title="Kato sambah & petatah-petitih kunci" index={3} onShown={done}>
+      <Card title="Kato sambah & petatah-petitih kunci" desc="Bagian naskah yang dilatih siswa." icon={BookOpen} index={3} onShown={done} className="md:col-span-2">
         <ul className="flex flex-col gap-2">
           {event.units.map((u) => (
-            <li key={u.id} className="flex items-center justify-between gap-3 rounded-lg bg-muted px-3 py-2">
+            <li key={u.id} className="flex items-center justify-between gap-3 rounded-lg bg-peach/60 px-3 py-2">
               <span className="font-medium">{u.name}</span>
               <span className="text-sm text-muted-foreground">{u.status === "ready" ? `${u.turns.length} giliran` : "Segera"}</span>
             </li>

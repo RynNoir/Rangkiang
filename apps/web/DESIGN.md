@@ -91,6 +91,9 @@ Isi kartu dari atas ke bawah: chip nama acara (putih 60 %), judul, lalu meta abu
 ### Segmented control
 Lintasan `peach` berbentuk pil. Segmen aktif adalah pil `primary` dengan teks putih, dan perpindahannya dianimasikan dengan `layoutId`.
 
+### Kartu bento
+Dipakai untuk informasi acara (halaman Pengetahuan acara dan hasil cari acara). Mengikuti gaya bento: kartu luar putih ke abu sangat muda (`BENTO`), sudut 28 px, garis putih, bayangan lebar `shadow-bento`. Isi kartu ada di panel putih yang melayang (`FLOAT`, sudut 20 px, `shadow-float`). Judul dengan ikon oranye dan deskripsi satu baris ada di bawah panel. Oranye hanya sebagai aksen: ikon, nomor tahap, tombol bulat panah, dan bayangan oranye tipis saat hover. Saat hover kartu naik 4 px (hanya bila gerak tidak dikurangi). Grid dua kolom mulai `md` (hasil cari mulai `sm`), satu kolom di mobile; kartu berisi panjang membentang dua kolom. Kelasnya di `components/guru/knowledge.tsx`.
+
 ### Kartu hero
 Latar `peach`, judul dengan kata aksen, dan `RangkiangMark` di kanan bawah sebagai pengganti maskot. Boleh berisi input dengan tombol kirim bulat oranye.
 
